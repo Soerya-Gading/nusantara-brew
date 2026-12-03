@@ -179,11 +179,11 @@ docs/                    konsep sistem dan kontrak frontend–backend
 - [x] Panel staf: antrean, kasir, riwayat
 - [x] Panel admin: ringkasan, persetujuan kedai, pengguna
 - [x] Pengujian tampilan dan guard environment
-- [ ] Migration, model, dan seeder
-- [ ] Autentikasi dan middleware peran
-- [ ] Keranjang dan checkout tersambung database
-- [ ] Transaksi stok, kedaluwarsa pesanan, pengembalian stok
-- [ ] Pengujian izin lintas tenant
+- [x] Migration, model, dan seeder
+- [x] Autentikasi dan middleware peran
+- [x] Keranjang dan checkout tersambung database
+- [x] Transaksi stok, kedaluwarsa pesanan, pengembalian stok
+- [x] Pengujian izin lintas tenant
 
 ---
 
