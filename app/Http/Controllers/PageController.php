@@ -170,7 +170,6 @@ class PageController extends Controller
             }
         } catch (\Throwable) {}
 
-        // Fallback untuk pengujian tanpa database
         $order = $this->orderFixture();
         $order->status_label = 'Menunggu pembayaran';
 
@@ -276,7 +275,7 @@ class PageController extends Controller
 
                 $menusQuery = Menu::with('category')->where('coffee_shop_id', $shop->id)->where('is_active', true);
                 if ($query !== '') {
-                    $menusQuery->where('name', 'ilike', "%{$query}%");
+                    $menusQuery->where('name', 'like', "%{$query}%");
                 }
                 if ($selectedCategory) {
                     $menusQuery->where('category_id', (int) $selectedCategory);
@@ -410,8 +409,12 @@ class PageController extends Controller
             }
 
             if ($shop) {
-                $staffAssignments = CoffeeShopStaff::with('user')->where('coffee_shop_id', $shop->id)->get();
-                $staff = $staffAssignments->map(fn($a) => (object) [
+                $staffAssignments = CoffeeShopStaff::with('user')
+                    ->where('coffee_shop_id', $shop->id)
+                    ->whereHas('user')
+                    ->get();
+
+                $staff = $staffAssignments->map(fn ($a) => (object) [
                     'id' => $a->user->id,
                     'name' => $a->user->name,
                     'email' => $a->user->email,
@@ -647,7 +650,7 @@ class PageController extends Controller
             }
 
             if ($shop) {
-                $categories = Category::with(['menus' => fn($q) => $q->where('is_active', true)])
+                $categories = Category::with(['menus' => fn ($q) => $q->where('is_active', true)])
                     ->where('coffee_shop_id', $shop->id)
                     ->where('is_active', true)
                     ->get();

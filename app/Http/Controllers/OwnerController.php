@@ -7,14 +7,12 @@ use App\Models\CoffeeShop;
 use App\Models\CoffeeShopStaff;
 use App\Models\Menu;
 use App\Models\Order;
-use App\Models\OrderItem;
 use App\Models\User;
 use App\Services\OrderWorkflowService;
 use App\Services\PaymentService;
 use App\Services\StockService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class OwnerController extends Controller
 {
@@ -188,7 +186,7 @@ class OwnerController extends Controller
         $menusQuery = Menu::with('category')->where('coffee_shop_id', $shop->id)->where('is_active', true);
 
         if ($query !== '') {
-            $menusQuery->where('name', 'ilike', "%{$query}%");
+            $menusQuery->where('name', 'like', "%{$query}%");
         }
 
         if ($selectedCategory) {
@@ -215,7 +213,7 @@ class OwnerController extends Controller
         $shop = $this->getOwnerShop();
 
         $validated = $request->validate([
-            'category_id' => ['required', 'integer'],
+            'category_id' => ['required', 'integer', 'exists:categories,id'],
             'name' => ['required', 'string', 'max:120'],
             'description' => ['nullable', 'string'],
             'price' => ['required', 'integer', 'min:1'],
@@ -246,7 +244,7 @@ class OwnerController extends Controller
         }
 
         $validated = $request->validate([
-            'category_id' => ['required', 'integer'],
+            'category_id' => ['required', 'integer', 'exists:categories,id'],
             'name' => ['required', 'string', 'max:120'],
             'description' => ['nullable', 'string'],
             'price' => ['required', 'integer', 'min:1'],
@@ -309,7 +307,7 @@ class OwnerController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:80'],
             'description' => ['nullable', 'string'],
-            'sort_order' => ['nullable', 'integer'],
+            'sort_order' => ['nullable', 'integer', 'min:0'],
         ]);
 
         Category::create([
@@ -333,7 +331,7 @@ class OwnerController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:80'],
             'description' => ['nullable', 'string'],
-            'sort_order' => ['nullable', 'integer'],
+            'sort_order' => ['nullable', 'integer', 'min:0'],
             'is_active' => ['nullable', 'boolean'],
         ]);
 
@@ -403,6 +401,7 @@ class OwnerController extends Controller
 
         $staffAssignments = CoffeeShopStaff::with('user')
             ->where('coffee_shop_id', $shop->id)
+            ->whereHas('user')
             ->get();
 
         $staffList = $staffAssignments->map(function ($assignment) {
@@ -415,7 +414,6 @@ class OwnerController extends Controller
             ];
         });
 
-        // Kandidat staff yang belum terikat ke kedai manapun
         $assignedUserIds = CoffeeShopStaff::pluck('user_id')->all();
         $candidates = User::where('role', User::ROLE_STAFF)
             ->where('is_active', true)
@@ -485,7 +483,6 @@ class OwnerController extends Controller
         $startDateTime = Carbon::createFromFormat('Y-m-d', $from, 'Asia/Jakarta')->startOfDay()->utc();
         $endDateTime = Carbon::createFromFormat('Y-m-d', $to, 'Asia/Jakarta')->endOfDay()->utc();
 
-        // BR-20 / Section 11: Omzet hanya dari pesanan completed dan paid
         $orders = Order::with('items')
             ->where('coffee_shop_id', $shop->id)
             ->where('status', Order::STATUS_COMPLETED)
