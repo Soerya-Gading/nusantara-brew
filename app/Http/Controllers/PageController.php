@@ -11,21 +11,23 @@ use App\Models\User;
 use App\Services\CartService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class PageController extends Controller
 {
     public function cart()
     {
-        abort_unless(app()->environment('local', 'testing') || auth()->check(), 404);
+        abort_unless(app()->environment('local', 'testing') || Auth::check(), 404);
 
         if (request()->routeIs('preview.cart')) {
             abort_unless(app()->environment('local', 'testing'), 404);
             return view('cart.index', ['cart' => $this->cartFixture()]);
         }
 
-        if (auth()->check()) {
+        if (Auth::check()) {
             try {
-                $cart = (new CartService())->getCartForUser(auth()->user());
+                $user = Auth::user();
+                $cart = $user ? (new CartService())->getCartForUser($user) : null;
                 if ($cart && $cart->items->isEmpty()) {
                     $cart = null;
                 }
@@ -39,16 +41,17 @@ class PageController extends Controller
 
     public function checkout()
     {
-        abort_unless(app()->environment('local', 'testing') || auth()->check(), 404);
+        abort_unless(app()->environment('local', 'testing') || Auth::check(), 404);
 
         if (request()->routeIs('preview.checkout')) {
             abort_unless(app()->environment('local', 'testing'), 404);
             return view('checkout.index', ['cart' => $this->cartFixture()]);
         }
 
-        if (auth()->check()) {
+        if (Auth::check()) {
             try {
-                $cart = (new CartService())->getCartForUser(auth()->user());
+                $user = Auth::user();
+                $cart = $user ? (new CartService())->getCartForUser($user) : null;
                 if (!$cart || $cart->items->isEmpty()) {
                     return redirect()->route('cart.index')->with('warning', 'Keranjang belanja Anda masih kosong.');
                 }
@@ -61,17 +64,20 @@ class PageController extends Controller
 
     public function order(Request $request)
     {
-        abort_unless(app()->environment('local', 'testing') || auth()->check(), 404);
+        abort_unless(app()->environment('local', 'testing') || Auth::check(), 404);
 
-        if (auth()->check()) {
+        if (Auth::check()) {
             try {
                 $orderCode = $request->query('order_code');
+                $userId = Auth::id();
                 $query = Order::with('items');
 
                 if ($orderCode) {
                     $order = $query->where('order_code', $orderCode)->first();
+                } elseif ($userId) {
+                    $order = $query->where('user_id', $userId)->latest()->first();
                 } else {
-                    $order = $query->where('user_id', auth()->id())->latest()->first();
+                    $order = null;
                 }
 
                 if ($order) {
@@ -85,17 +91,20 @@ class PageController extends Controller
 
     public function receipt(Request $request)
     {
-        abort_unless(app()->environment('local', 'testing') || auth()->check(), 404);
+        abort_unless(app()->environment('local', 'testing') || Auth::check(), 404);
 
-        if (auth()->check()) {
+        if (Auth::check()) {
             try {
                 $orderCode = $request->query('order_code');
+                $userId = Auth::id();
                 $query = Order::with('items');
 
                 if ($orderCode) {
                     $order = $query->where('order_code', $orderCode)->first();
+                } elseif ($userId) {
+                    $order = $query->where('user_id', $userId)->latest()->first();
                 } else {
-                    $order = $query->where('user_id', auth()->id())->latest()->first();
+                    $order = null;
                 }
 
                 if ($order) {
@@ -109,12 +118,16 @@ class PageController extends Controller
 
     public function ownerDashboard()
     {
-        abort_unless(app()->environment('local', 'testing') || (auth()->check() && auth()->user()->isOwner()), 404);
+        $user = Auth::user();
+        $isOwner = $user && method_exists($user, 'isOwner') ? (bool) $user->isOwner() : false;
+
+        abort_unless(app()->environment('local', 'testing') || $isOwner, 404);
 
         try {
             $shop = null;
-            if (auth()->check() && auth()->user()->isOwner()) {
-                $shop = CoffeeShop::where('owner_user_id', auth()->id())->first();
+            $userId = Auth::id();
+            if ($isOwner && $userId) {
+                $shop = CoffeeShop::where('owner_user_id', $userId)->first();
             }
 
             if (!$shop) {
@@ -163,8 +176,8 @@ class PageController extends Controller
                         'in_progress' => $inProgress,
                     ],
                     'account' => (object) [
-                        'name' => auth()->user()?->name ?? 'Hendra Wijaya',
-                        'role_label' => auth()->user()?->role_label ?? 'Pemilik',
+                        'name' => $user?->name ?? 'Hendra Wijaya',
+                        'role_label' => $user?->role_label ?? 'Pemilik',
                     ],
                 ]);
             }
@@ -197,10 +210,14 @@ class PageController extends Controller
 
     public function ownerOrders()
     {
-        abort_unless(app()->environment('local', 'testing') || (auth()->check() && auth()->user()->isOwner()), 404);
+        $user = Auth::user();
+        $isOwner = $user && method_exists($user, 'isOwner') ? (bool) $user->isOwner() : false;
+
+        abort_unless(app()->environment('local', 'testing') || $isOwner, 404);
 
         try {
-            $shop = auth()->check() ? CoffeeShop::where('owner_user_id', auth()->id())->first() : null;
+            $userId = Auth::id();
+            $shop = $userId ? CoffeeShop::where('owner_user_id', $userId)->first() : null;
             if (!$shop) {
                 $shop = CoffeeShop::first();
             }
@@ -227,8 +244,8 @@ class PageController extends Controller
                     ],
                     'tabs' => $tabs,
                     'account' => (object) [
-                        'name' => auth()->user()?->name ?? 'Hendra Wijaya',
-                        'role_label' => auth()->user()?->role_label ?? 'Pemilik',
+                        'name' => $user?->name ?? 'Hendra Wijaya',
+                        'role_label' => $user?->role_label ?? 'Pemilik',
                     ],
                 ]);
             }
@@ -260,10 +277,14 @@ class PageController extends Controller
 
     public function ownerMenu(Request $request)
     {
-        abort_unless(app()->environment('local', 'testing') || (auth()->check() && auth()->user()->isOwner()), 404);
+        $user = Auth::user();
+        $isOwner = $user && method_exists($user, 'isOwner') ? (bool) $user->isOwner() : false;
+
+        abort_unless(app()->environment('local', 'testing') || $isOwner, 404);
 
         try {
-            $shop = auth()->check() ? CoffeeShop::where('owner_user_id', auth()->id())->first() : null;
+            $userId = Auth::id();
+            $shop = $userId ? CoffeeShop::where('owner_user_id', $userId)->first() : null;
             if (!$shop) {
                 $shop = CoffeeShop::first();
             }
@@ -290,8 +311,8 @@ class PageController extends Controller
                     'query' => $query,
                     'selectedCategory' => $selectedCategory,
                     'account' => (object) [
-                        'name' => auth()->user()?->name ?? 'Hendra Wijaya',
-                        'role_label' => auth()->user()?->role_label ?? 'Pemilik',
+                        'name' => $user?->name ?? 'Hendra Wijaya',
+                        'role_label' => $user?->role_label ?? 'Pemilik',
                     ],
                 ]);
             }
@@ -321,10 +342,14 @@ class PageController extends Controller
 
     public function ownerCategories()
     {
-        abort_unless(app()->environment('local', 'testing') || (auth()->check() && auth()->user()->isOwner()), 404);
+        $user = Auth::user();
+        $isOwner = $user && method_exists($user, 'isOwner') ? (bool) $user->isOwner() : false;
+
+        abort_unless(app()->environment('local', 'testing') || $isOwner, 404);
 
         try {
-            $shop = auth()->check() ? CoffeeShop::where('owner_user_id', auth()->id())->first() : null;
+            $userId = Auth::id();
+            $shop = $userId ? CoffeeShop::where('owner_user_id', $userId)->first() : null;
             if (!$shop) {
                 $shop = CoffeeShop::first();
             }
@@ -335,8 +360,8 @@ class PageController extends Controller
                     'shop' => (object) ['name' => $shop->name],
                     'categories' => $categories,
                     'account' => (object) [
-                        'name' => auth()->user()?->name ?? 'Hendra Wijaya',
-                        'role_label' => auth()->user()?->role_label ?? 'Pemilik',
+                        'name' => $user?->name ?? 'Hendra Wijaya',
+                        'role_label' => $user?->role_label ?? 'Pemilik',
                     ],
                 ]);
             }
@@ -357,10 +382,14 @@ class PageController extends Controller
 
     public function ownerShop()
     {
-        abort_unless(app()->environment('local', 'testing') || (auth()->check() && auth()->user()->isOwner()), 404);
+        $user = Auth::user();
+        $isOwner = $user && method_exists($user, 'isOwner') ? (bool) $user->isOwner() : false;
+
+        abort_unless(app()->environment('local', 'testing') || $isOwner, 404);
 
         try {
-            $shop = auth()->check() ? CoffeeShop::where('owner_user_id', auth()->id())->first() : null;
+            $userId = Auth::id();
+            $shop = $userId ? CoffeeShop::where('owner_user_id', $userId)->first() : null;
             if (!$shop) {
                 $shop = CoffeeShop::first();
             }
@@ -377,8 +406,8 @@ class PageController extends Controller
                         'updated_at' => $shop->updated_at?->timezone('Asia/Jakarta')->translatedFormat('d M Y, H.i') ?? '',
                     ],
                     'account' => (object) [
-                        'name' => auth()->user()?->name ?? 'Hendra Wijaya',
-                        'role_label' => auth()->user()?->role_label ?? 'Pemilik',
+                        'name' => $user?->name ?? 'Hendra Wijaya',
+                        'role_label' => $user?->role_label ?? 'Pemilik',
                     ],
                 ]);
             }
@@ -400,10 +429,14 @@ class PageController extends Controller
 
     public function ownerStaff()
     {
-        abort_unless(app()->environment('local', 'testing') || (auth()->check() && auth()->user()->isOwner()), 404);
+        $user = Auth::user();
+        $isOwner = $user && method_exists($user, 'isOwner') ? (bool) $user->isOwner() : false;
+
+        abort_unless(app()->environment('local', 'testing') || $isOwner, 404);
 
         try {
-            $shop = auth()->check() ? CoffeeShop::where('owner_user_id', auth()->id())->first() : null;
+            $userId = Auth::id();
+            $shop = $userId ? CoffeeShop::where('owner_user_id', $userId)->first() : null;
             if (!$shop) {
                 $shop = CoffeeShop::first();
             }
@@ -430,8 +463,8 @@ class PageController extends Controller
                     'staff' => $staff,
                     'candidates' => $candidates,
                     'account' => (object) [
-                        'name' => auth()->user()?->name ?? 'Hendra Wijaya',
-                        'role_label' => auth()->user()?->role_label ?? 'Pemilik',
+                        'name' => $user?->name ?? 'Hendra Wijaya',
+                        'role_label' => $user?->role_label ?? 'Pemilik',
                     ],
                 ]);
             }
@@ -456,13 +489,17 @@ class PageController extends Controller
 
     public function ownerReports(Request $request)
     {
-        abort_unless(app()->environment('local', 'testing') || (auth()->check() && auth()->user()->isOwner()), 404);
+        $user = Auth::user();
+        $isOwner = $user && method_exists($user, 'isOwner') ? (bool) $user->isOwner() : false;
+
+        abort_unless(app()->environment('local', 'testing') || $isOwner, 404);
 
         $from = $request->query('from', '2026-10-01');
         $to = $request->query('to', '2026-10-22');
 
         try {
-            $shop = auth()->check() ? CoffeeShop::where('owner_user_id', auth()->id())->first() : null;
+            $userId = Auth::id();
+            $shop = $userId ? CoffeeShop::where('owner_user_id', $userId)->first() : null;
             if (!$shop) {
                 $shop = CoffeeShop::first();
             }
@@ -510,8 +547,8 @@ class PageController extends Controller
                     'from' => $from,
                     'to' => $to,
                     'account' => (object) [
-                        'name' => auth()->user()?->name ?? 'Hendra Wijaya',
-                        'role_label' => auth()->user()?->role_label ?? 'Pemilik',
+                        'name' => $user?->name ?? 'Hendra Wijaya',
+                        'role_label' => $user?->role_label ?? 'Pemilik',
                     ],
                 ]);
             }
@@ -539,10 +576,13 @@ class PageController extends Controller
 
     public function staffDashboard()
     {
-        abort_unless(app()->environment('local', 'testing') || (auth()->check() && auth()->user()->isStaff()), 404);
+        $user = Auth::user();
+        $isStaff = $user && method_exists($user, 'isStaff') ? (bool) $user->isStaff() : false;
+
+        abort_unless(app()->environment('local', 'testing') || $isStaff, 404);
 
         try {
-            $shop = auth()->check() ? auth()->user()->assignedShop()->first() : null;
+            $shop = ($user && method_exists($user, 'assignedShop')) ? $user->assignedShop()->first() : null;
             if (!$shop) {
                 $shop = CoffeeShop::first();
             }
@@ -572,7 +612,7 @@ class PageController extends Controller
                         'is_accepting_orders' => $shop->is_accepting_orders,
                     ],
                     'tabs' => $tabs,
-                    'account' => (object) ['name' => auth()->user()?->name ?? 'Andi Pratama', 'role_label' => 'Staf'],
+                    'account' => (object) ['name' => $user?->name ?? 'Andi Pratama', 'role_label' => 'Staf'],
                     'nav' => $this->staffNav(),
                 ]);
             }
@@ -599,10 +639,13 @@ class PageController extends Controller
 
     public function staffHistory()
     {
-        abort_unless(app()->environment('local', 'testing') || (auth()->check() && auth()->user()->isStaff()), 404);
+        $user = Auth::user();
+        $isStaff = $user && method_exists($user, 'isStaff') ? (bool) $user->isStaff() : false;
+
+        abort_unless(app()->environment('local', 'testing') || $isStaff, 404);
 
         try {
-            $shop = auth()->check() ? auth()->user()->assignedShop()->first() : null;
+            $shop = ($user && method_exists($user, 'assignedShop')) ? $user->assignedShop()->first() : null;
             if (!$shop) {
                 $shop = CoffeeShop::first();
             }
@@ -620,7 +663,7 @@ class PageController extends Controller
                 return view('staff.history', [
                     'shop' => (object) ['name' => $shop->name],
                     'orders' => $orders,
-                    'account' => (object) ['name' => auth()->user()?->name ?? 'Andi Pratama', 'role_label' => 'Staf'],
+                    'account' => (object) ['name' => $user?->name ?? 'Andi Pratama', 'role_label' => 'Staf'],
                     'nav' => $this->staffNav(),
                 ]);
             }
@@ -641,10 +684,13 @@ class PageController extends Controller
 
     public function staffPos()
     {
-        abort_unless(app()->environment('local', 'testing') || (auth()->check() && auth()->user()->isStaff()), 404);
+        $user = Auth::user();
+        $isStaff = $user && method_exists($user, 'isStaff') ? (bool) $user->isStaff() : false;
+
+        abort_unless(app()->environment('local', 'testing') || $isStaff, 404);
 
         try {
-            $shop = auth()->check() ? auth()->user()->assignedShop()->first() : null;
+            $shop = ($user && method_exists($user, 'assignedShop')) ? $user->assignedShop()->first() : null;
             if (!$shop) {
                 $shop = CoffeeShop::first();
             }
@@ -658,7 +704,7 @@ class PageController extends Controller
                 return view('staff.pos', [
                     'shop' => (object) ['name' => $shop->name],
                     'categories' => $categories,
-                    'account' => (object) ['name' => auth()->user()?->name ?? 'Andi Pratama', 'role_label' => 'Staf'],
+                    'account' => (object) ['name' => $user?->name ?? 'Andi Pratama', 'role_label' => 'Staf'],
                     'nav' => $this->staffNav(),
                 ]);
             }
@@ -686,7 +732,10 @@ class PageController extends Controller
 
     public function adminDashboard()
     {
-        abort_unless(app()->environment('local', 'testing') || (auth()->check() && auth()->user()->isAdmin()), 404);
+        $user = Auth::user();
+        $isAdmin = $user && method_exists($user, 'isAdmin') ? (bool) $user->isAdmin() : false;
+
+        abort_unless(app()->environment('local', 'testing') || $isAdmin, 404);
 
         try {
             $activeShops = CoffeeShop::where('status', 'active')->count();
@@ -701,7 +750,7 @@ class PageController extends Controller
                     'users' => max($totalUsers, 24),
                 ],
                 'pending' => $pending,
-                'account' => (object) ['name' => auth()->user()?->name ?? 'Rina Kusuma', 'role_label' => 'Admin'],
+                'account' => (object) ['name' => $user?->name ?? 'Rina Kusuma', 'role_label' => 'Admin'],
                 'nav' => $this->adminNav(),
             ]);
         } catch (\Throwable) {}
@@ -718,14 +767,17 @@ class PageController extends Controller
 
     public function adminShops()
     {
-        abort_unless(app()->environment('local', 'testing') || (auth()->check() && auth()->user()->isAdmin()), 404);
+        $user = Auth::user();
+        $isAdmin = $user && method_exists($user, 'isAdmin') ? (bool) $user->isAdmin() : false;
+
+        abort_unless(app()->environment('local', 'testing') || $isAdmin, 404);
 
         try {
             $shops = CoffeeShop::with('owner')->latest()->get();
             if ($shops->isNotEmpty()) {
                 return view('admin.shops', [
                     'shops' => $shops,
-                    'account' => (object) ['name' => auth()->user()?->name ?? 'Rina Kusuma', 'role_label' => 'Admin'],
+                    'account' => (object) ['name' => $user?->name ?? 'Rina Kusuma', 'role_label' => 'Admin'],
                     'nav' => $this->adminNav(),
                 ]);
             }
@@ -733,7 +785,7 @@ class PageController extends Controller
 
         $shops = collect([
             (object) ['id' => 1, 'name' => 'Kopi Lembur Bandung', 'address' => 'Jl. Braga No. 42, Bandung', 'owner_name' => 'Hendra Wijaya', 'submitted_at' => '02 Sep 2026', 'status' => 'active', 'status_label' => 'Aktif'],
-            (object) ['id' => 2, 'name' => 'Tanah Kopi Nusantara', 'address' => 'Jl. Dago Pojok No. 8, Bandung', 'owner_name' => 'Maya Lestari', 'submitted_at' => '10 Sep 2026', 'status' => 'active', 'status_label' => 'Aktif'],
+            (object) ['id' => 2, 'name' => 'Tanah Kopi Nusantara', 'address' => 'Jl. Dago Pojok No. 8, Bandung', 'owner_name' => 'Maya Lestari', 'submitted_at' => '15 Sep 2026', 'status' => 'active', 'status_label' => 'Aktif'],
             (object) ['id' => 3, 'name' => 'Gayo & Co Coffee House', 'address' => 'Jl. Cihampelas No. 118, Bandung', 'owner_name' => 'Fajar Nugroho', 'submitted_at' => '21 Okt 2026', 'status' => 'pending', 'status_label' => 'Menunggu persetujuan'],
             (object) ['id' => 4, 'name' => 'Gubug Kopi Lawang', 'address' => 'Jl. Cipaganti No. 17, Bandung', 'owner_name' => 'Dewi Anggraini', 'submitted_at' => '14 Agu 2026', 'status' => 'inactive', 'status_label' => 'Nonaktif'],
         ]);
@@ -747,14 +799,17 @@ class PageController extends Controller
 
     public function adminUsers()
     {
-        abort_unless(app()->environment('local', 'testing') || (auth()->check() && auth()->user()->isAdmin()), 404);
+        $user = Auth::user();
+        $isAdmin = $user && method_exists($user, 'isAdmin') ? (bool) $user->isAdmin() : false;
+
+        abort_unless(app()->environment('local', 'testing') || $isAdmin, 404);
 
         try {
             $users = User::latest()->get();
             if ($users->isNotEmpty()) {
                 return view('admin.users', [
                     'users' => $users,
-                    'account' => (object) ['name' => auth()->user()?->name ?? 'Rina Kusuma', 'role_label' => 'Admin'],
+                    'account' => (object) ['name' => $user?->name ?? 'Rina Kusuma', 'role_label' => 'Admin'],
                     'nav' => $this->adminNav(),
                 ]);
             }
@@ -777,17 +832,23 @@ class PageController extends Controller
 
     public function customerOrders()
     {
-        abort_unless(app()->environment('local', 'testing') || auth()->check(), 404);
+        abort_unless(app()->environment('local', 'testing') || Auth::check(), 404);
+
+        $user = Auth::user();
+        $userId = Auth::id();
 
         try {
-            $orders = auth()->check()
-                ? Order::with('items')->where('user_id', auth()->id())->latest()->get()
+            $orders = (Auth::check() && $userId)
+                ? Order::with('items')->where('user_id', $userId)->latest()->get()
                 : collect();
 
             if ($orders->isNotEmpty()) {
                 return view('orders.index', [
                     'orders' => $orders,
-                    'account' => (object) ['name' => auth()->user()->name, 'role_label' => auth()->user()->role_label],
+                    'account' => (object) [
+                        'name' => $user?->name ?? 'Budi Santoso',
+                        'role_label' => $user?->role_label ?? 'Pelanggan',
+                    ],
                 ]);
             }
         } catch (\Throwable) {}
@@ -804,7 +865,7 @@ class PageController extends Controller
 
         return view('orders.index', [
             'orders' => collect([$pending, $done]),
-            'account' => (object) ['name' => auth()->user()?->name ?? 'Budi Santoso', 'role_label' => 'Pelanggan'],
+            'account' => (object) ['name' => $user?->name ?? 'Budi Santoso', 'role_label' => 'Pelanggan'],
         ]);
     }
 
