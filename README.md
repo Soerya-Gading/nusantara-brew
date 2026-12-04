@@ -193,7 +193,7 @@ docs/                    konsep sistem dan kontrak frontend–backend
 |---|---|
 | Frontend Blade, CSS, pengujian tampilan | Soerya Gading Setya Pambayun |
 | Backend transaksi, database, model | Syahfitrah Ramadhan Pratama Putra |
-| Akun, akses, CRUD pengelolaan, integrasi | — |
+| Akun, akses, CRUD pengelolaan, integrasi | Rara Ariqoh |
 
 ---
 
