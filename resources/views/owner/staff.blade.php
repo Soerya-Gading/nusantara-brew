@@ -44,18 +44,6 @@
     @empty
         <p class="text-sm text-muted">Belum ada staf yang ditugaskan.</p>
     @endforelse
-
-    <hr class="panel-divider">
-    <h3 class="panel-title" style="font-size:.95rem;">Calon staf tanpa penugasan</h3>
-    @foreach($candidates as $candidate)
-        <div class="list-row">
-            <div>
-                <strong>{{ $candidate->name }}</strong>
-                <p class="text-xs text-muted">{{ $candidate->email }}</p>
-            </div>
-            <span class="badge badge-neutral">Belum ditugaskan</span>
-        </div>
-    @endforeach
 </section>
 @endsection
 

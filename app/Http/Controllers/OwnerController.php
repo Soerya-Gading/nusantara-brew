@@ -12,8 +12,15 @@ use App\Services\OrderWorkflowService;
 use App\Services\PaymentService;
 use App\Services\StockService;
 use Carbon\Carbon;
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
+use Illuminate\View\View;
+use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 
 class OwnerController extends Controller
 {
@@ -28,7 +35,14 @@ class OwnerController extends Controller
         $user = auth()->user();
         $shop = $user?->currentShop();
 
-        if (!$shop) {
+        if (! $shop && $user?->isOwner()) {
+            throw new HttpResponseException(
+                redirect()->route('owner.shop.create')
+                    ->with('warning', 'Ajukan kedai Anda terlebih dahulu untuk membuka panel pemilik.')
+            );
+        }
+
+        if (! $shop) {
             abort(403, 'Anda belum memiliki kedai yang terdaftar atau ditugaskan.');
         }
 
@@ -54,6 +68,10 @@ class OwnerController extends Controller
         $completedOrdersCount = Order::where('coffee_shop_id', $shop->id)
             ->where('status', Order::STATUS_COMPLETED)
             ->where('payment_status', Order::PAYMENT_PAID)
+            ->whereBetween('completed_at', [
+                now('Asia/Jakarta')->startOfDay()->utc(),
+                now('Asia/Jakarta')->endOfDay()->utc(),
+            ])
             ->count();
 
         $revenue = (int) Order::where('coffee_shop_id', $shop->id)
@@ -101,6 +119,8 @@ class OwnerController extends Controller
         $shop = $this->getOwnerShop();
         $user = auth()->user();
 
+        $this->workflowService->expireUnpaidOrders($shop->id);
+
         $awaiting = Order::with('items')
             ->where('coffee_shop_id', $shop->id)
             ->where('status', Order::STATUS_PENDING_PAYMENT)
@@ -110,6 +130,12 @@ class OwnerController extends Controller
         $queued = Order::with('items')
             ->where('coffee_shop_id', $shop->id)
             ->where('status', Order::STATUS_QUEUED)
+            ->oldest()
+            ->get();
+
+        $processing = Order::with('items')
+            ->where('coffee_shop_id', $shop->id)
+            ->where('status', Order::STATUS_PROCESSING)
             ->oldest()
             ->get();
 
@@ -131,6 +157,12 @@ class OwnerController extends Controller
                 'orders' => $queued,
                 'action' => 'Mulai dibuat',
                 'empty' => 'Antrean produksi kosong.',
+            ],
+            'processing' => [
+                'label' => 'Sedang dibuat',
+                'orders' => $processing,
+                'action' => 'Tandai siap',
+                'empty' => 'Tidak ada pesanan yang sedang dibuat.',
             ],
             'ready' => [
                 'label' => 'Siap',
@@ -162,12 +194,15 @@ class OwnerController extends Controller
 
         $user = auth()->user();
 
-        if ($order->status === Order::STATUS_QUEUED) {
-            $this->workflowService->startProcessing($order, $user);
-        } elseif ($order->status === Order::STATUS_PROCESSING) {
-            $this->workflowService->markReady($order, $user);
-        } elseif ($order->status === Order::STATUS_READY) {
-            $this->workflowService->markCompleted($order, $user);
+        try {
+            match ($order->status) {
+                Order::STATUS_QUEUED => $this->workflowService->startProcessing($order, $user),
+                Order::STATUS_PROCESSING => $this->workflowService->markReady($order, $user),
+                Order::STATUS_READY => $this->workflowService->markCompleted($order, $user),
+                default => throw new UnprocessableEntityHttpException('Status pesanan ini tidak dapat dilanjutkan.'),
+            };
+        } catch (UnprocessableEntityHttpException $e) {
+            return redirect()->back()->withErrors(['order' => $e->getMessage()]);
         }
 
         return redirect()->back()->with('success', 'Status pesanan berhasil diperbarui.');
@@ -180,7 +215,11 @@ class OwnerController extends Controller
             abort(403);
         }
 
-        $this->paymentService->confirmCashPayment($order, auth()->user());
+        try {
+            $this->paymentService->confirmCashPayment($order, auth()->user());
+        } catch (UnprocessableEntityHttpException $e) {
+            return redirect()->back()->withErrors(['order' => $e->getMessage()]);
+        }
 
         return redirect()->back()->with('success', 'Pembayaran tunai berhasil dikonfirmasi.');
     }
@@ -194,11 +233,14 @@ class OwnerController extends Controller
 
         $query = trim((string) $request->query('q'));
         $selectedCategory = $request->query('category');
+        $showArchived = $request->query('status') === 'archived';
 
-        $menusQuery = Menu::with('category')->where('coffee_shop_id', $shop->id)->where('is_active', true);
+        $this->workflowService->expireUnpaidOrders($shop->id);
+
+        $menusQuery = Menu::with('category')->where('coffee_shop_id', $shop->id)->where('is_active', ! $showArchived);
 
         if ($query !== '') {
-            $menusQuery->where('name', 'like', "%{$query}%");
+            $menusQuery->whereLike('name', "%{$query}%");
         }
 
         if ($selectedCategory) {
@@ -213,6 +255,7 @@ class OwnerController extends Controller
             'menus' => $menus,
             'query' => $query,
             'selectedCategory' => $selectedCategory,
+            'showArchived' => $showArchived,
             'account' => (object) [
                 'name' => $user->name,
                 'role_label' => $user->role_label,
@@ -311,6 +354,28 @@ class OwnerController extends Controller
         return redirect()->route('owner.menu')->with('success', 'Stok menu berhasil ditambahkan.');
     }
 
+    /**
+     * BR-24/BR-25: menu diarsipkan dari katalog, bukan dihapus.
+     */
+    public function archiveMenu(Request $request, Menu $menu): RedirectResponse
+    {
+        $shop = $this->getOwnerShop();
+        if ($menu->coffee_shop_id !== $shop->id) {
+            abort(403);
+        }
+
+        $validated = $request->validate([
+            'is_active' => ['required', 'boolean'],
+        ]);
+
+        $menu->update(['is_active' => (bool) $validated['is_active']]);
+
+        return redirect()->back()->with(
+            'success',
+            $menu->is_active ? 'Menu dikembalikan ke katalog.' : 'Menu diarsipkan dari katalog.'
+        );
+    }
+
     public function categories()
     {
         $shop = $this->getOwnerShop();
@@ -374,6 +439,79 @@ class OwnerController extends Controller
         ]);
 
         return redirect()->route('owner.categories')->with('success', 'Kategori berhasil diperbarui.');
+    }
+
+    public function createShop(): View|RedirectResponse
+    {
+        $user = auth()->user();
+
+        if ($user->currentShop()) {
+            return redirect()->route('owner.shop');
+        }
+
+        return view('owner.shop-create', [
+            'account' => (object) [
+                'name' => $user->name,
+                'role_label' => $user->role_label,
+            ],
+            'nav' => [
+                ['label' => 'Ajukan kedai', 'route' => 'owner.shop.create'],
+            ],
+        ]);
+    }
+
+    /**
+     * Konsep §4.3: owner mengajukan kedai berstatus pending, lalu admin menyetujui.
+     */
+    public function storeShop(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'address' => ['required', 'string', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'opening_hours_text' => ['nullable', 'string', 'max:100'],
+            'description' => ['nullable', 'string'],
+        ], [
+            'name.required' => 'Nama kedai wajib diisi.',
+            'address.required' => 'Alamat kedai wajib diisi.',
+        ]);
+
+        $created = DB::transaction(function () use ($validated): bool {
+            // Kunci baris owner agar kiriman ganda tidak membuat dua kedai
+            $owner = User::lockForUpdate()->findOrFail(auth()->id());
+
+            if ($owner->coffeeShops()->exists()) {
+                return false;
+            }
+
+            $owner->coffeeShops()->create([
+                ...$validated,
+                'slug' => $this->generateUniqueShopSlug($validated['name']),
+                'status' => 'pending',
+                'is_accepting_orders' => false,
+            ]);
+
+            return true;
+        });
+
+        if (! $created) {
+            return redirect()->route('owner.shop')->with('warning', 'Anda sudah memiliki kedai yang terdaftar.');
+        }
+
+        return redirect()->route('owner.shop')
+            ->with('success', 'Pengajuan kedai terkirim. Lengkapi kategori dan menu sambil menunggu persetujuan admin.');
+    }
+
+    private function generateUniqueShopSlug(string $name): string
+    {
+        $base = Str::slug($name) ?: 'kedai';
+        $slug = $base;
+
+        while (CoffeeShop::where('slug', $slug)->exists()) {
+            $slug = $base.'-'.Str::lower(Str::random(5));
+        }
+
+        return $slug;
     }
 
     public function shop()
@@ -440,21 +578,14 @@ class OwnerController extends Controller
                 'id' => $assignment->user->id,
                 'name' => $assignment->user->name,
                 'email' => $assignment->user->email,
-                'assigned_at' => 'ditugaskan ' . ($assignment->created_at ? $assignment->created_at->timezone('Asia/Jakarta')->translatedFormat('d M Y') : ''),
+                'assigned_at' => 'ditugaskan '.($assignment->created_at ? $assignment->created_at->timezone('Asia/Jakarta')->translatedFormat('d M Y') : ''),
                 'is_active' => $assignment->user->is_active,
             ];
         });
 
-        $assignedUserIds = CoffeeShopStaff::pluck('user_id')->all();
-        $candidates = User::where('role', User::ROLE_STAFF)
-            ->where('is_active', true)
-            ->whereNotIn('id', $assignedUserIds)
-            ->get(['id', 'name', 'email']);
-
         return view('owner.staff', [
             'shop' => (object) ['name' => $shop->name],
             'staff' => $staffList,
-            'candidates' => $candidates,
             'account' => (object) [
                 'name' => $user->name,
                 'role_label' => $user->role_label,
@@ -475,13 +606,11 @@ class OwnerController extends Controller
             ->where('is_active', true)
             ->first();
 
-        if (!$staffUser) {
-            return redirect()->back()->withErrors(['email' => 'Akun staf dengan email tersebut tidak ditemukan atau tidak aktif.']);
-        }
-
-        $alreadyAssigned = CoffeeShopStaff::where('user_id', $staffUser->id)->exists();
-        if ($alreadyAssigned) {
-            return redirect()->back()->withErrors(['email' => 'Staf tersebut sudah ditugaskan ke kedai lain.']);
+        // Konsep §4.3: satu pesan untuk semua penolakan agar data kedai lain tidak bocor
+        if (! $staffUser || CoffeeShopStaff::where('user_id', $staffUser->id)->exists()) {
+            return redirect()->back()->withInput()->withErrors([
+                'email' => 'Akun dengan email tersebut tidak dapat ditugaskan. Pastikan email benar, akun staf aktif, dan belum memiliki penugasan.',
+            ]);
         }
 
         CoffeeShopStaff::create([
@@ -508,8 +637,25 @@ class OwnerController extends Controller
         $shop = $this->getOwnerShop();
         $user = auth()->user();
 
-        $from = $request->query('from', now()->startOfMonth()->format('Y-m-d'));
-        $to = $request->query('to', now()->format('Y-m-d'));
+        $period = [
+            'from' => $request->query('from') ?? now('Asia/Jakarta')->startOfMonth()->format('Y-m-d'),
+            'to' => $request->query('to') ?? now('Asia/Jakarta')->format('Y-m-d'),
+        ];
+
+        $validator = Validator::make($period, [
+            'from' => ['date_format:Y-m-d'],
+            'to' => ['date_format:Y-m-d', 'after_or_equal:from'],
+        ], [
+            'date_format' => 'Format tanggal laporan tidak valid.',
+            'to.after_or_equal' => 'Tanggal akhir tidak boleh sebelum tanggal awal.',
+        ]);
+
+        if ($validator->fails()) {
+            // Arahkan ke periode bawaan, bukan back(), agar URL yang salah tidak berulang
+            return redirect()->route('owner.reports')->withErrors($validator);
+        }
+
+        ['from' => $from, 'to' => $to] = $period;
 
         $startDateTime = Carbon::createFromFormat('Y-m-d', $from, 'Asia/Jakarta')->startOfDay()->utc();
         $endDateTime = Carbon::createFromFormat('Y-m-d', $to, 'Asia/Jakarta')->endOfDay()->utc();
@@ -531,7 +677,7 @@ class OwnerController extends Controller
             foreach ($ord->items as $item) {
                 $totalItemsCount += $item->quantity;
                 $name = $item->name;
-                if (!isset($rowsMap[$name])) {
+                if (! isset($rowsMap[$name])) {
                     $rowsMap[$name] = [
                         'name' => $name,
                         'quantity' => 0,

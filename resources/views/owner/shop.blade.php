@@ -10,7 +10,7 @@
         <p class="page-subtitle">Informasi ini tampil pada katalog publik.</p>
     </div>
     <span class="badge {{ $shop->status === 'active' ? 'badge-success' : 'badge-warning' }}">
-        {{ $shop->status === 'active' ? 'Disetujui platform' : 'Menunggu persetujuan' }}
+        {{ match ($shop->status) { 'active' => 'Disetujui platform', 'inactive' => 'Dinonaktifkan platform', default => 'Menunggu persetujuan' } }}
     </span>
 </header>
 

@@ -67,6 +67,10 @@
                 <input id="pos-name" name="customer_name" class="form-control" maxlength="120" required value="{{ old('customer_name') }}">
             </div>
             <div class="form-group">
+                <label for="pos-phone" class="form-label">Telepon pelanggan <span class="text-muted">(opsional)</span></label>
+                <input id="pos-phone" name="customer_phone" type="tel" class="form-control" maxlength="30" value="{{ old('customer_phone') }}">
+            </div>
+            <div class="form-group">
                 <label for="pos-fulfillment" class="form-label">Layanan</label>
                 <select id="pos-fulfillment" name="fulfillment_type" class="form-control" data-pos-fulfillment>
                     <option value="dine_in" @selected(old('fulfillment_type', 'dine_in') === 'dine_in')>Dine-in</option>

@@ -90,17 +90,19 @@ class AdminController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'string', 'email', 'max:150', 'unique:users,email'],
-            'role' => ['required', 'in:owner,staff'],
-            'password' => ['nullable', 'string', Password::min(6)],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'role' => ['required', 'in:owner,staff,admin'],
+            'password' => ['required', 'string', Password::min(6)],
+        ], [
+            'password.required' => 'Kata sandi awal wajib diisi.',
         ]);
-
-        $password = $validated['password'] ?? 'password123';
 
         User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
+            'phone' => $validated['phone'] ?? null,
             'role' => $validated['role'],
-            'password' => Hash::make($password),
+            'password' => Hash::make($validated['password']),
             'is_active' => true,
         ]);
 
@@ -109,7 +111,13 @@ class AdminController extends Controller
 
     public function updateUserStatus(User $user, Request $request)
     {
-        $user->is_active = $request->has('is_active') ? $request->boolean('is_active') : !$user->is_active;
+        $isActive = $request->has('is_active') ? $request->boolean('is_active') : ! $user->is_active;
+
+        if (! $isActive && $user->isAdmin()) {
+            return redirect()->back()->withErrors(['user' => 'Akun admin tidak dapat dinonaktifkan dari panel ini.']);
+        }
+
+        $user->is_active = $isActive;
         $user->save();
 
         return redirect()->back()->with('success', 'Status akun pengguna berhasil diperbarui.');

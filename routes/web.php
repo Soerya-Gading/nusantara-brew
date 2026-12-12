@@ -36,8 +36,10 @@ Route::middleware('guest')->group(function () {
 |--------------------------------------------------------------------------
 | Rute terautentikasi (semua pengguna yang sudah login)
 |--------------------------------------------------------------------------
+| 'role' tanpa argumen hanya memeriksa is_active, sehingga akun yang
+| dinonaktifkan tidak bisa memakai sesi lama.
 */
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'role'])->group(function () {
     Route::post('/keluar', [AuthController::class, 'logout'])->name('logout');
 
     // Pelanggan: keranjang, checkout, pesanan, dan riwayat
@@ -80,12 +82,15 @@ Route::middleware(['auth', 'role:owner'])
         Route::post('/menu', [OwnerController::class, 'storeMenu'])->name('menu.store');
         Route::put('/menu/{menu}', [OwnerController::class, 'updateMenu'])->name('menu.update');
         Route::post('/menu/{menu}/stok', [OwnerController::class, 'restockMenu'])->name('menu.restock');
+        Route::patch('/menu/{menu}/arsip', [OwnerController::class, 'archiveMenu'])->name('menu.archive');
 
         Route::get('/kategori', [OwnerController::class, 'categories'])->name('categories');
         Route::post('/kategori', [OwnerController::class, 'storeCategory'])->name('categories.store');
         Route::put('/kategori/{category}', [OwnerController::class, 'updateCategory'])->name('categories.update');
 
         Route::get('/toko', [OwnerController::class, 'shop'])->name('shop');
+        Route::get('/toko/ajukan', [OwnerController::class, 'createShop'])->name('shop.create');
+        Route::post('/toko', [OwnerController::class, 'storeShop'])->name('shop.store');
         Route::put('/toko', [OwnerController::class, 'updateShop'])->name('shop.update');
         Route::put('/toko/penerimaan', [OwnerController::class, 'updateAcceptance'])->name('shop.acceptance');
 

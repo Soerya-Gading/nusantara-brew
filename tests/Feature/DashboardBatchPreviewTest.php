@@ -95,7 +95,7 @@ class DashboardBatchPreviewTest extends TestCase
             ->get('/admin/pengguna')
             ->assertOk()
             ->assertSee('Manajemen pengguna')
-            ->assertSee('Buat akun owner atau staf')
+            ->assertSee('Buat akun owner, staf, atau admin')
             ->assertSee('Hendra Wijaya')
             ->assertSee(route('admin.users.store'), false);
     }

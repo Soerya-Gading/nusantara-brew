@@ -25,7 +25,7 @@ class StaffController extends Controller
     protected function getStaffShop(): CoffeeShop
     {
         $shop = auth()->user()?->currentShop();
-        if (!$shop) {
+        if (! $shop) {
             abort(403, 'Anda belum ditugaskan ke kedai kopi manapun.');
         }
 
@@ -46,6 +46,14 @@ class StaffController extends Controller
         $shop = $this->getStaffShop();
         $user = auth()->user();
 
+        $this->workflowService->expireUnpaidOrders($shop->id);
+
+        $awaiting = Order::with('items')
+            ->where('coffee_shop_id', $shop->id)
+            ->where('status', Order::STATUS_PENDING_PAYMENT)
+            ->oldest()
+            ->get();
+
         $queued = Order::with('items')
             ->where('coffee_shop_id', $shop->id)
             ->where('status', Order::STATUS_QUEUED)
@@ -65,6 +73,12 @@ class StaffController extends Controller
             ->get();
 
         $tabs = [
+            'awaiting' => [
+                'label' => 'Menunggu pembayaran',
+                'orders' => $awaiting,
+                'action' => 'Konfirmasi tunai',
+                'empty' => 'Tidak ada pesanan menunggu pembayaran.',
+            ],
             'queued' => [
                 'label' => 'Baru',
                 'orders' => $queued,
@@ -127,6 +141,8 @@ class StaffController extends Controller
         $shop = $this->getStaffShop();
         $user = auth()->user();
 
+        $this->workflowService->expireUnpaidOrders($shop->id);
+
         $categories = Category::with(['menus' => function ($q) {
             $q->where('is_active', true);
         }])
@@ -153,6 +169,7 @@ class StaffController extends Controller
 
         $validated = $request->validate([
             'customer_name' => ['required', 'string', 'max:120'],
+            'customer_phone' => ['nullable', 'string', 'max:30'],
             'fulfillment_type' => ['required', 'in:pickup,dine_in'],
             'table_label' => ['nullable', 'string', 'max:30'],
             'payment_method' => ['required', 'in:cash,qris_simulation'],
@@ -170,6 +187,8 @@ class StaffController extends Controller
                 'table_label' => 'Nomor atau label meja wajib diisi untuk dine-in.',
             ]);
         }
+
+        $this->workflowService->expireUnpaidOrders($shop->id);
 
         // Gabungkan item dengan menu_id sama agar penguncian dan pengurangan stok konsisten
         $groupedItems = [];
@@ -196,13 +215,13 @@ class StaffController extends Controller
 
                 foreach ($groupedItems as $menuId => $qty) {
                     $menu = $menus->get($menuId);
-                    if (!$menu || $menu->coffee_shop_id !== $shop->id) {
+                    if (! $menu || $menu->coffee_shop_id !== $shop->id) {
                         throw new UnprocessableEntityHttpException('Menu tidak ditemukan pada kedai ini.');
                     }
-                    if (!$menu->is_active || !$menu->is_available) {
+                    if (! $menu->is_active || ! $menu->is_available) {
                         throw new UnprocessableEntityHttpException("Menu '{$menu->name}' sedang tidak tersedia.");
                     }
-                    if (!$menu->category || !$menu->category->is_active) {
+                    if (! $menu->category || ! $menu->category->is_active) {
                         throw new UnprocessableEntityHttpException("Kategori menu '{$menu->name}' sedang dinonaktifkan.");
                     }
                     if ($menu->stock < $qty) {
@@ -221,24 +240,25 @@ class StaffController extends Controller
                     ];
                 }
 
-                $datePrefix = 'NB-' . now()->format('Ymd') . '-';
+                $datePrefix = 'NB-'.now()->format('Ymd').'-';
                 do {
-                    $orderCode = $datePrefix . strtoupper(Str::random(4));
+                    $orderCode = $datePrefix.strtoupper(Str::random(4));
                 } while (Order::where('order_code', $orderCode)->exists());
 
                 $isCash = $validated['payment_method'] === Order::METHOD_CASH;
-                $syntheticVersion = (int) (Order::where('cart_id', 0)->max('cart_version') ?? 0) + 1;
 
                 $order = Order::create([
                     'order_code' => $orderCode,
                     'user_id' => $staff->id,
                     'coffee_shop_id' => $shop->id,
+                    // Pesanan kasir tidak punya keranjang; versi acak 63-bit menjaga
+                    // UNIQUE(cart_id, cart_version) tanpa berebut nomor urut antar kasir
                     'cart_id' => 0,
-                    'cart_version' => $syntheticVersion,
+                    'cart_version' => random_int(1, PHP_INT_MAX),
                     'shop_name_snapshot' => $shop->name,
                     'shop_address_snapshot' => $shop->address,
                     'customer_name_snapshot' => trim($validated['customer_name']),
-                    'customer_phone_snapshot' => $staff->phone ?? '-',
+                    'customer_phone_snapshot' => trim((string) ($validated['customer_phone'] ?? '')) ?: '-',
                     'fulfillment_type' => $validated['fulfillment_type'],
                     'table_label' => $validated['fulfillment_type'] === Order::FULFILLMENT_DINE_IN
                         ? trim((string) ($validated['table_label'] ?? ''))
