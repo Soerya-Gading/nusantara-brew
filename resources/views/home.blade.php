@@ -3,42 +3,21 @@
 @section('title', 'Nusantara Brew — Satu Platform untuk Semua Rasa Lokal')
 
 @section('content')
-<div class="container">
+<section class="hero" data-hero>
+    <div class="container hero-inner">
+        <h1 class="hero-title">Temukan seduhan pilihanmu.</h1>
+        <p class="hero-desc">Pilih kedai kopi lokal, pesan menunya, lalu ambil sendiri atau nikmati di tempat.</p>
 
-    {{-- ─── Hero ─────────────────────────────────────────────────────────── --}}
-    <section class="editorial-hero" style="padding-top: var(--space-8); padding-bottom: var(--space-4);">
-        <h1 class="editorial-hero-title">Temukan seduhan pilihanmu.</h1>
-        <p class="editorial-hero-desc">
-            Jelajahi coffee shop lokal pilihan dalam satu wadah. Pesan untuk diambil sendiri (pickup) atau nikmati langsung di tempat (dine-in).
-        </p>
-    </section>
-
-    {{-- ─── Form Pencarian ──────────────────────────────────────────────── --}}
-    <section class="shops-search-section" aria-label="Cari kedai kopi">
-        <form method="GET" action="{{ route('shops.index') }}" role="search" class="search-form">
-            <label for="shop-search" class="sr-only">Cari nama kedai kopi</label>
-            <div class="search-bar-wrap">
-                <span class="search-icon" aria-hidden="true">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-                </span>
-                <input
-                    type="search"
-                    id="shop-search"
-                    name="q"
-                    class="form-control search-input"
-                    placeholder="Cari nama kedai kopi..."
-                    value="{{ $query }}"
-                    autocomplete="off"
-                    spellcheck="false"
-                >
-                @if($query !== '')
-                    <a href="{{ route('shops.index') }}" class="search-clear-btn" aria-label="Hapus pencarian">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg>
-                    </a>
-                @endif
-            </div>
+        <form method="GET" action="{{ route('shops.index') }}" role="search" class="hero-search">
+            <label for="shop-search" class="sr-only">Cari kedai kopi</label>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+            <input type="search" id="shop-search" name="q" placeholder="Cari nama kedai atau alamat" value="{{ $query }}" autocomplete="off" spellcheck="false" @if($query === '') data-shop-filter @endif>
+            <button type="submit" class="btn btn-accent">Cari</button>
         </form>
-    </section>
+    </div>
+</section>
+
+<div class="container">
 
     {{-- ─── Header Daftar Toko ──────────────────────────────────────────── --}}
     <section aria-labelledby="stores-heading" class="shops-list-section">
@@ -50,9 +29,14 @@
                     Kedai Kopi Terdaftar
                 @endif
             </h2>
-            <span class="text-sm text-muted">
-                {{ $shops->count() }} kedai aktif
-            </span>
+            @if($query !== '')
+                <a href="{{ route('shops.index') }}" class="btn btn-secondary btn-sm">Tampilkan semua kedai</a>
+            @elseif($shops->isNotEmpty())
+                <div class="chips" role="group" aria-label="Saring kedai">
+                    <button type="button" class="category-pill active" data-shop-open="0" aria-pressed="true">Semua</button>
+                    <button type="button" class="category-pill" data-shop-open="1" aria-pressed="false">Sedang buka</button>
+                </div>
+            @endif
         </div>
 
         {{-- ─── Daftar ─────────────────────────────────────────────────── --}}
@@ -61,7 +45,9 @@
             <div class="store-grid" role="list">
             @endif
 
-            <article class="store-card" id="store-{{ $shop->id }}" role="listitem">
+            <article class="store-card" id="store-{{ $shop->id }}" role="listitem"
+                     data-shop-card data-open="{{ $shop->is_accepting_orders ? 1 : 0 }}"
+                     data-search="{{ mb_strtolower($shop->name . ' ' . $shop->address . ' ' . $shop->description) }}">
                 {{-- Logo kedai, fallback ke inisial dua huruf nama toko --}}
                 <div class="store-card-img-wrap{{ $shop->logo_url ? '' : ' store-card-placeholder' }}">
                     @if($shop->logo_url)
@@ -104,6 +90,7 @@
 
             @if($loop->last)
             </div>{{-- /.store-grid --}}
+            <p class="filter-empty" data-shop-none role="status" hidden>Tidak ada kedai yang cocok. Coba kata kunci lain atau tampilkan semua.</p>
             @endif
 
         @empty
@@ -112,16 +99,22 @@
                 <div class="shops-empty-icon" aria-hidden="true">
                     <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
                 </div>
-                <h3>Tidak ada kedai yang cocok</h3>
-                <p>Tidak ada kedai kopi dengan nama &ldquo;{{ $query }}&rdquo;. Coba kata kunci lain.</p>
-                <a href="{{ route('shops.index') }}" class="btn btn-secondary" style="margin-top: var(--space-4);">
-                    Tampilkan Semua Kedai
-                </a>
+                @if($query !== '')
+                    <h3>Tidak ada kedai yang cocok</h3>
+                    <p>Tidak ada kedai untuk &ldquo;{{ $query }}&rdquo;. Coba kata kunci lain.</p>
+                @else
+                    <h3>Belum ada kedai aktif</h3>
+                    <p>Kedai akan tampil di sini setelah disetujui admin.</p>
+                @endif
             </div>
         @endforelse
     </section>
 
 </div>
+@endsection
+
+@section('scripts')
+<script src="{{ asset('assets/js/shop-filter.js') }}" defer></script>
 @endsection
 
 @section('styles')

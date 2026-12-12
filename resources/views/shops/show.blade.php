@@ -16,6 +16,12 @@
         </a>
     </nav>
 
+    @if($errors->any())
+        <div class="alert alert-danger" role="alert" style="margin-bottom:var(--space-4);">
+            {{ $errors->first() }}
+        </div>
+    @endif
+
     {{-- ─── Info Header Toko ─────────────────────────────────────────────── --}}
     <div class="shop-header-card">
         {{-- Logo kedai, fallback ke inisial dua huruf --}}
@@ -57,19 +63,36 @@
 
     {{-- ─── Daftar Menu per Kategori ─────────────────────────────────────── --}}
     <section aria-labelledby="menu-heading">
-        <h2 id="menu-heading" class="menu-section-title">Menu</h2>
+        <h2 id="menu-heading" class="sr-only">Menu</h2>
+
+        @if($groupedMenus->isNotEmpty())
+            <div class="menu-toolbar">
+                <nav class="chips" aria-label="Kategori menu">
+                    @foreach($groupedMenus as $categoryId => $items)
+                        <a href="#kategori-{{ $categoryId }}" class="category-pill" data-category-link>{{ $categories->get($categoryId)?->name ?? 'Lainnya' }}</a>
+                    @endforeach
+                </nav>
+                <div class="menu-toolbar-search">
+                    <label for="menu-search" class="sr-only">Cari menu</label>
+                    <input id="menu-search" type="search" class="form-control" placeholder="Cari menu" autocomplete="off" data-menu-filter>
+                </div>
+            </div>
+            <p class="filter-empty" data-menu-none role="status" hidden>Tidak ada menu yang cocok.</p>
+        @endif
 
         @forelse($groupedMenus as $categoryId => $items)
             @php $category = $categories->get($categoryId) @endphp
 
-            <div class="menu-category-block">
+            <div class="menu-category-block" id="kategori-{{ $categoryId }}" data-category>
                 <h3 class="menu-category-heading">
                     {{ $category ? $category->name : 'Lainnya' }}
                 </h3>
 
                 <div class="menu-grid" role="list">
                     @foreach($items as $menu)
-                    <article class="menu-card{{ ! $menu->is_available ? ' menu-card--unavailable' : '' }}"
+                    @php $soldOut = ! $menu->is_available || $menu->stock === 0; @endphp
+                    <article class="menu-card{{ $soldOut ? ' menu-card--unavailable' : '' }}"
+                             data-menu-card data-search="{{ mb_strtolower($menu->name . ' ' . $menu->description) }}"
                              id="menu-{{ $menu->id }}" role="listitem">
 
                         <div class="menu-card-img-wrap">
@@ -83,7 +106,7 @@
                         <div class="menu-card-body">
                             <div class="menu-card-top">
                                 <h4 class="menu-card-name">{{ $menu->name }}</h4>
-                                @if(! $menu->is_available)
+                                @if($soldOut)
                                     <span class="badge badge-neutral menu-habis-badge">Habis</span>
                                 @endif
                             </div>
@@ -94,7 +117,7 @@
                                 <span class="menu-price">
                                     Rp {{ number_format($menu->price, 0, ',', '.') }}
                                 </span>
-                                @if($menu->is_available && $menu->stock > 0)
+                                @if(! $soldOut)
                                     <span class="menu-stock-tag">Stok: {{ $menu->stock }}</span>
                                 @endif
                             </div>
@@ -105,10 +128,12 @@
                                     data-name="{{ $menu->name }}"
                                     data-description="{{ $menu->description }}"
                                     data-price="Rp {{ number_format($menu->price, 0, ',', '.') }}"
+                                    data-unit-price="{{ $menu->price }}"
                                     data-stock="{{ $menu->stock }}"
                                     data-image="{{ $menu->image_url ?? '' }}"
-                                    data-available="{{ $menu->is_available && $menu->stock > 0 ? '1' : '0' }}">
-                                Lihat detail
+                                    data-open="{{ $shop->is_accepting_orders ? '1' : '0' }}"
+                                    data-available="{{ $soldOut ? '0' : '1' }}">
+                                {{ $soldOut || ! $shop->is_accepting_orders ? 'Lihat detail' : 'Pilih' }}<span class="sr-only"> {{ $menu->name }}</span>
                             </button>
                         </div>
 
@@ -142,7 +167,6 @@
         <form method="POST" action="{{ route('cart.items.store') }}" class="menu-dialog-inner">
             @csrf
             <input type="hidden" name="menu_id" id="menu-dialog-id" value="">
-            <input type="hidden" name="quantity" value="1">
             <button type="button" class="menu-dialog-close" id="menu-dialog-close" aria-label="Tutup detail menu">&times;</button>
             <div class="menu-dialog-img-wrap" id="menu-dialog-img-wrap" hidden>
                 <img id="menu-dialog-img" class="menu-dialog-img" src="" alt="">
@@ -157,9 +181,19 @@
                 <label for="menu-dialog-note-input" class="form-label" style="font-size:var(--font-size-xs);">Catatan pesanan (opsional)</label>
                 <input type="text" name="note" id="menu-dialog-note-input" class="form-control" placeholder="Contoh: Tanpa gula, es sedikit" maxlength="500">
             </div>
-            <p id="menu-dialog-note" class="menu-dialog-note" hidden>Menu ini sedang tidak tersedia.</p>
-            <button type="submit" class="btn btn-primary btn-block" id="menu-dialog-add">Tambah ke keranjang</button>
-            <!-- disabled -->
+            <p id="menu-dialog-note" class="menu-dialog-note" hidden></p>
+            <div class="menu-dialog-buy">
+                <div class="stepper" data-stepper>
+                    <button type="button" data-step="-1" aria-label="Kurangi jumlah">&minus;</button>
+                    <label for="menu-dialog-qty" class="sr-only">Jumlah porsi</label>
+                    <input id="menu-dialog-qty" type="number" name="quantity" min="1" max="99" value="1" required>
+                    <button type="button" data-step="1" aria-label="Tambah jumlah">+</button>
+                </div>
+                <button type="submit" class="btn btn-primary" id="menu-dialog-add">
+                    <span>Tambah ke keranjang</span>
+                    <span id="menu-dialog-subtotal"></span>
+                </button>
+            </div>
             <p class="menu-dialog-hint">Keranjang hanya bisa memuat menu dari satu kedai.</p>
         </form>
     </dialog>
@@ -169,6 +203,7 @@
 
 @section('scripts')
 <script src="{{ asset('assets/js/menu-dialog.js') }}" defer></script>
+<script src="{{ asset('assets/js/menu-filter.js') }}" defer></script>
 @endsection
 
 @section('styles')
@@ -327,31 +362,6 @@
     text-align: center;
     color: var(--color-ink-muted);
     font-size: var(--font-size-sm);
-}
-
-/* ─── Pemicu dialog detail menu ──────────────────────────────────────────── */
-.menu-detail-trigger {
-    margin-top: var(--space-3);
-    padding: 0;
-    background: none;
-    border: 0;
-    font: inherit;
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-medium);
-    color: var(--color-primary);
-    cursor: pointer;
-    min-height: 32px;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-}
-
-.menu-detail-trigger:hover {
-    color: var(--color-primary-dark, var(--color-primary));
-}
-
-.menu-detail-trigger:focus-visible {
-    outline: 2px solid var(--color-primary);
-    outline-offset: 2px;
 }
 
 /* ─── Dialog detail menu ─────────────────────────────────────────────────── */

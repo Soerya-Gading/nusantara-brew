@@ -121,6 +121,11 @@
             <option value="{{ $category->id }}" @selected((string) $selectedCategory === (string) $category->id)>{{ $category->name }}</option>
         @endforeach
     </select>
+    <label for="status" class="sr-only">Status katalog</label>
+    <select id="status" name="status" class="form-control">
+        <option value="">Menu di katalog</option>
+        <option value="archived" @selected($showArchived)>Menu diarsipkan</option>
+    </select>
     <button type="submit" class="btn btn-secondary">Terapkan</button>
 </form>
 
@@ -154,10 +159,12 @@
                         </div>
                     </td>
                     <td>{{ $menu->category_name }}</td>
-                    <td>Rp {{ number_format($menu->price, 0, ',', '.') }}</td>
+                    <td>Rp&nbsp;{{ number_format($menu->price, 0, ',', '.') }}</td>
                     <td>{{ $menu->stock }}</td>
                     <td>
-                        @if($menu->stock === 0)
+                        @if(!$menu->is_active)
+                            <span class="badge badge-neutral">Diarsipkan</span>
+                        @elseif($menu->stock === 0)
                             <span class="badge badge-danger">Habis</span>
                         @elseif(!$menu->is_available)
                             <span class="badge badge-warning">Tidak dijual</span>
@@ -177,6 +184,12 @@
                                 onclick="openEditMenu({{ $menu->id }}, @js($menu->name), {{ (int) $menu->category_id }}, {{ (int) $menu->price }}, @js($menu->description ?? ''), {{ $menu->is_available ? 1 : 0 }})">
                                 Ubah
                             </button>
+                            <form method="POST" action="{{ route('owner.menu.archive', $menu->id) }}" style="display:inline;">
+                                @csrf
+                                @method('PATCH')
+                                <input type="hidden" name="is_active" value="{{ $menu->is_active ? 0 : 1 }}">
+                                <button type="submit" class="btn btn-secondary btn-sm">{{ $menu->is_active ? 'Arsipkan' : 'Pulihkan' }}</button>
+                            </form>
                         </div>
                     </td>
                 </tr>
@@ -187,7 +200,7 @@
     </table>
 </div>
 
-<p class="text-xs text-muted" style="margin-top:var(--space-3);">Menambah stok memakai penambahan saldo, bukan menimpa angka lama. Menu yang sudah pernah dipesan tidak dihapus permanen.</p>
+<p class="text-xs text-muted" style="margin-top:var(--space-3);">Menambah stok memakai penambahan saldo, bukan menimpa angka lama. Menu tidak dihapus permanen; arsipkan untuk menyembunyikannya dari katalog.</p>
 @endsection
 
 @section('styles')

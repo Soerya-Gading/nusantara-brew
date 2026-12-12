@@ -1,4 +1,4 @@
-// Dialog detail menu. Tombol tambah keranjang tetap nonaktif sampai backend siap.
+// Dialog detail menu: jumlah porsi dan subtotal. Harga dan stok final tetap ditentukan server.
 const dialog = document.getElementById('menu-dialog');
 
 if (dialog) {
@@ -12,11 +12,21 @@ if (dialog) {
     const closeBtn = document.getElementById('menu-dialog-close');
     const imageWrap = document.getElementById('menu-dialog-img-wrap');
     const imageEl = document.getElementById('menu-dialog-img');
+    const qtyEl = document.getElementById('menu-dialog-qty');
+    const subtotalEl = document.getElementById('menu-dialog-subtotal');
+    let unitPrice = 0;
+
+    const updateSubtotal = () => {
+        const quantity = Math.max(1, Number(qtyEl.value) || 1);
+        subtotalEl.textContent = 'Rp ' + (unitPrice * quantity).toLocaleString('id-ID');
+    };
+    qtyEl.addEventListener('input', updateSubtotal);
 
     document.querySelectorAll('[data-menu-dialog]').forEach((trigger) => {
         trigger.addEventListener('click', () => {
             const data = trigger.dataset;
-            const available = data.available === '1';
+            const inStock = data.available === '1';
+            const available = inStock && data.open === '1';
 
             if (idInput && data.id) {
                 idInput.value = data.id;
@@ -24,7 +34,13 @@ if (dialog) {
             nameEl.textContent = data.name;
             descEl.textContent = data.description;
             priceEl.textContent = data.price;
-            stockEl.textContent = available ? `Stok: ${data.stock}` : 'Habis';
+            stockEl.textContent = inStock ? `Stok: ${data.stock}` : 'Habis';
+            unitPrice = Number(data.unitPrice) || 0;
+            qtyEl.value = 1;
+            qtyEl.max = Math.max(1, Math.min(99, Number(data.stock)));
+            qtyEl.disabled = !available;
+            updateSubtotal();
+            qtyEl.dispatchEvent(new Event('stepper:sync'));
 
             if (imageWrap && imageEl) {
                 if (data.image) {
@@ -39,6 +55,7 @@ if (dialog) {
             }
 
             noteEl.hidden = available;
+            noteEl.textContent = inStock ? 'Kedai sedang tidak menerima pesanan.' : 'Menu ini sedang habis.';
             if (addBtn) {
                 addBtn.disabled = !available;
             }

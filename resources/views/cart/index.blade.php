@@ -53,11 +53,15 @@
                                     <form method="POST" action="{{ route('cart.items.update', $item->id) }}" style="display:inline-flex;align-items:center;gap:var(--space-2);flex-wrap:wrap;">
                                         @csrf
                                         @method('PATCH')
-                                        <label for="quantity-{{ $item->id }}">Jumlah</label>
-                                        <input id="quantity-{{ $item->id }}" name="quantity" type="number" min="1" max="99" value="{{ $item->quantity }}" style="width:70px;padding:4px 8px;border:1px solid var(--color-border);border-radius:var(--radius-sm);">
+                                        <label for="quantity-{{ $item->id }}" class="sr-only">Jumlah {{ $item->name }}</label>
+                                        <span class="stepper" data-stepper data-autosubmit>
+                                            <button type="button" data-step="-1" aria-label="Kurangi {{ $item->name }}">&minus;</button>
+                                            <input id="quantity-{{ $item->id }}" name="quantity" type="number" min="1" max="{{ min(99, max(1, $item->menu?->stock ?? 99)) }}" value="{{ $item->quantity }}">
+                                            <button type="button" data-step="1" aria-label="Tambah {{ $item->name }}">+</button>
+                                        </span>
                                         <label for="note-{{ $item->id }}" class="sr-only">Catatan</label>
-                                        <input id="note-{{ $item->id }}" name="note" type="text" maxlength="500" value="{{ $item->note }}" placeholder="Catatan (opsional)" style="width:160px;padding:4px 8px;border:1px solid var(--color-border);border-radius:var(--radius-sm);">
-                                        <button type="submit" class="btn btn-secondary btn-sm">Simpan</button>
+                                        <input id="note-{{ $item->id }}" name="note" type="text" maxlength="500" value="{{ $item->note }}" placeholder="Catatan (opsional)" class="cart-note-input">
+                                        <button type="submit" class="btn btn-secondary btn-sm">Simpan catatan</button>
                                     </form>
                                     <form method="POST" action="{{ route('cart.items.destroy', $item->id) }}" style="display:inline;">
                                         @csrf
@@ -87,7 +91,7 @@
         </div>
     @else
     <section class="cart-empty" aria-labelledby="cart-empty-title">
-        <span class="cart-empty-mark" aria-hidden="true">NB</span>
+        @include('partials.logo-mark', ['class' => 'logo-mark--lg'])
         <h2 id="cart-empty-title">Keranjang Anda masih kosong</h2>
         <p>Temukan kedai pilihan, lalu pilih menu yang ingin Anda nikmati.</p>
         <a href="{{ route('shops.index') }}" class="btn btn-primary">Jelajahi Kedai</a>

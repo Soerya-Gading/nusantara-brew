@@ -11,6 +11,7 @@
     </div>
 </header>
 
+<div data-queue>
 <div class="queue-tabs" role="tablist" aria-label="Kelompok antrean">
     @foreach($tabs as $key => $tab)
         <button type="button" class="queue-tab {{ $loop->first ? 'active' : '' }}" role="tab" aria-selected="{{ $loop->first ? 'true' : 'false' }}" aria-controls="staff-panel-{{ $key }}" id="staff-tab-{{ $key }}">
@@ -21,9 +22,9 @@
 </div>
 
 @foreach($tabs as $key => $tab)
-    <section id="staff-panel-{{ $key }}" role="tabpanel" aria-labelledby="staff-tab-{{ $key }}" @if(!$loop->first) hidden @endif>
+    <section class="queue-panel" id="staff-panel-{{ $key }}" role="tabpanel" aria-labelledby="staff-tab-{{ $key }}" @if(!$loop->first) hidden @endif>
         @forelse($tab['orders'] as $order)
-            <article class="order-ticket" style="margin-bottom:var(--space-4);">
+            <article class="order-ticket" data-ticket="{{ $order->order_code }}">
                 <div class="ticket-header">
                     <span class="ticket-code">{{ $order->order_code }}</span>
                     <span class="badge badge-info">{{ $order->status_label }}</span>
@@ -47,8 +48,10 @@
                 </div>
                 <div style="display:flex;gap:var(--space-2);flex-wrap:wrap;align-items:center;">
                     <a href="{{ route('orders.show', ['order_code' => $order->order_code]) }}" class="btn btn-secondary btn-sm">Lihat detail</a>
-                    @if(isset($order->id))
-                        <form method="POST" action="{{ route('orders.status', $order->id) }}" style="display:inline;">
+                    @if($key === 'awaiting' && $order->payment_method !== 'cash')
+                        <span class="badge badge-neutral">Menunggu pembayaran QRIS pelanggan</span>
+                    @elseif(isset($order->id))
+                        <form method="POST" action="{{ route($key === 'awaiting' ? 'orders.payment' : 'orders.status', $order->id) }}" style="display:inline;">
                             @csrf
                             @method('PATCH')
                             <button type="submit" class="btn btn-primary btn-sm">{{ $tab['action'] }}</button>
@@ -66,18 +69,10 @@
         @endforelse
     </section>
 @endforeach
+</div>
+<p class="sr-only" role="status" data-queue-status></p>
 @endsection
 
 @section('scripts')
-<script>
-    const staffTabs = document.querySelectorAll('.queue-tab');
-    staffTabs.forEach(tab => tab.addEventListener('click', () => {
-        staffTabs.forEach(other => {
-            const selected = other === tab;
-            other.classList.toggle('active', selected);
-            other.setAttribute('aria-selected', String(selected));
-            document.getElementById(other.getAttribute('aria-controls')).hidden = !selected;
-        });
-    }));
-</script>
+<script src="{{ asset('assets/js/live.js') }}" defer></script>
 @endsection

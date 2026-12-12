@@ -3,13 +3,17 @@
 @section('title', 'Masuk Akun — Nusantara Brew')
 
 @section('content')
-<div class="container-sm">
+<div class="container auth-split">
+    <aside class="auth-aside" data-hero>
+        <p class="auth-aside-title">Satu platform untuk semua rasa lokal.</p>
+        <p>Satu akun untuk memesan di semua kedai. Pantau pesanan dari antrean sampai siap diambil.</p>
+    </aside>
     <div class="auth-card card">
 
         {{-- ─── Merek ────────────────────────────────────────────────────── --}}
         <div class="auth-brand">
             <a href="{{ route('shops.index') }}" class="brand auth-brand-link" aria-label="Kembali ke Nusantara Brew">
-                <div class="brand-logo-icon">NB</div>
+                @include('partials.logo-mark')
                 <span class="brand-name">Nusantara Brew</span>
             </a>
         </div>

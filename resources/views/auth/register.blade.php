@@ -3,13 +3,17 @@
 @section('title', 'Daftar Akun — Nusantara Brew')
 
 @section('content')
-<div class="container-sm">
+<div class="container auth-split">
+    <aside class="auth-aside" data-hero>
+        <p class="auth-aside-title">Satu platform untuk semua rasa lokal.</p>
+        <p>Satu akun untuk memesan di semua kedai. Pantau pesanan dari antrean sampai siap diambil.</p>
+    </aside>
     <div class="auth-card card">
 
         {{-- ─── Merek ────────────────────────────────────────────────────── --}}
         <div class="auth-brand">
             <a href="{{ route('shops.index') }}" class="brand auth-brand-link" aria-label="Kembali ke Nusantara Brew">
-                <div class="brand-logo-icon">NB</div>
+                @include('partials.logo-mark')
                 <span class="brand-name">Nusantara Brew</span>
             </a>
         </div>
@@ -118,7 +122,7 @@
                         id="reg-password"
                         name="password"
                         class="form-control @error('password') is-invalid @enderror"
-                        placeholder="Minimal 6 karakter"
+                        placeholder="Min. 6 karakter"
                         autocomplete="new-password"
                         required
                         aria-describedby="reg-password-error"
@@ -137,7 +141,7 @@
                         id="reg-password-confirm"
                         name="password_confirmation"
                         class="form-control @error('password_confirmation') is-invalid @enderror"
-                        placeholder="Ulangi kata sandi"
+                        placeholder="Ulangi sandi"
                         autocomplete="new-password"
                         required
                         aria-describedby="reg-password-confirm-error"
