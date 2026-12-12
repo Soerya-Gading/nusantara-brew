@@ -107,10 +107,14 @@ class ShopController extends Controller
             }
 
             $shops = $shopsQuery->get();
-            if ($shops->isNotEmpty() || $query !== '') {
+            if ($shops->isNotEmpty() || $query !== '' || !app()->environment('local', 'testing')) {
                 return view('home', compact('shops', 'query'));
             }
-        } catch (\Throwable) {}
+        } catch (\Throwable $e) {
+            if (!app()->environment('local', 'testing')) {
+                throw $e;
+            }
+        }
 
         // Fallback untuk pengujian tanpa migrasi / pratinjau
         $shops = $this->allShops();
@@ -150,7 +154,15 @@ class ShopController extends Controller
 
                 return view('shops.show', compact('shop', 'groupedMenus', 'categories'));
             }
-        } catch (\Throwable) {}
+
+            if (!app()->environment('local', 'testing')) {
+                abort(404, 'Kedai kopi tidak ditemukan atau sedang tidak aktif.');
+            }
+        } catch (\Throwable $e) {
+            if (!app()->environment('local', 'testing') || $e instanceof \Symfony\Component\HttpKernel\Exception\HttpException) {
+                throw $e;
+            }
+        }
 
         // Fallback untuk pengujian pratinjau
         $shop = $this->allShops()->firstWhere('slug', $slug);

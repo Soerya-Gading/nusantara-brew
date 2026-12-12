@@ -18,7 +18,9 @@ class PaymentService
 
     public function simulateQrisPayment(Order $order, User $customer): Order
     {
-        return DB::transaction(function () use ($order, $customer) {
+        $expired = false;
+
+        $result = DB::transaction(function () use ($order, $customer, &$expired) {
             $locked = Order::lockForUpdate()->findOrFail($order->id);
 
             if ($locked->user_id !== $customer->id) {
@@ -29,10 +31,10 @@ class PaymentService
                 throw new UnprocessableEntityHttpException('Pesanan ini bukan menggunakan metode QRIS simulasi.');
             }
 
-            // BR-18: Cek kedaluwarsa sebelum pembayaran
+            // BR-18: Cek kedaluwarsa sebelum pembayaran (commit pembatalan sebelum melempar exception)
             if ($locked->isExpired()) {
-                $this->workflowService->cancelOrder($locked, null, 'Pembayaran QRIS ditolak: batas waktu 15 menit telah terlampaui.');
-                throw new UnprocessableEntityHttpException('Waktu pembayaran telah habis (kedaluwarsa). Pesanan dibatalkan.');
+                $expired = true;
+                return $this->workflowService->cancelOrder($locked, null, 'Pembayaran QRIS ditolak: batas waktu 15 menit telah terlampaui.');
             }
 
             // Jika sudah dibayar sebelumnya (idempotency)
@@ -64,11 +66,19 @@ class PaymentService
 
             return $locked;
         });
+
+        if ($expired) {
+            throw new UnprocessableEntityHttpException('Waktu pembayaran telah habis (kedaluwarsa). Pesanan dibatalkan.');
+        }
+
+        return $result;
     }
 
     public function confirmCashPayment(Order $order, User $actor): Order
     {
-        return DB::transaction(function () use ($order, $actor) {
+        $expired = false;
+
+        $result = DB::transaction(function () use ($order, $actor, &$expired) {
             $locked = Order::with('coffeeShop')->lockForUpdate()->findOrFail($order->id);
 
             // Cek otorisasi owner / staff kedai
@@ -85,10 +95,10 @@ class PaymentService
                 throw new UnprocessableEntityHttpException('Pesanan ini bukan menggunakan metode tunai di kasir.');
             }
 
-            // BR-18: Cek kedaluwarsa
+            // BR-18: Cek kedaluwarsa (commit pembatalan sebelum melempar exception)
             if ($locked->isExpired()) {
-                $this->workflowService->cancelOrder($locked, $actor, 'Konfirmasi tunai ditolak: batas waktu 15 menit telah terlampaui.');
-                throw new UnprocessableEntityHttpException('Waktu pembayaran telah habis (kedaluwarsa). Pesanan dibatalkan.');
+                $expired = true;
+                return $this->workflowService->cancelOrder($locked, $actor, 'Konfirmasi tunai ditolak: batas waktu 15 menit telah terlampaui.');
             }
 
             if ($locked->payment_status === Order::PAYMENT_PAID && $locked->status !== Order::STATUS_PENDING_PAYMENT) {
@@ -119,5 +129,11 @@ class PaymentService
 
             return $locked;
         });
+
+        if ($expired) {
+            throw new UnprocessableEntityHttpException('Waktu pembayaran telah habis (kedaluwarsa). Pesanan dibatalkan.');
+        }
+
+        return $result;
     }
 }
