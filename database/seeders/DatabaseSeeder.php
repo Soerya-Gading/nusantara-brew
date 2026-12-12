@@ -35,6 +35,16 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
+        // Admin demo (password: password)
+        User::create([
+            'name' => 'Admin Nusantara Brew',
+            'email' => 'admin@nusantarabrew.test',
+            'password' => Hash::make('password'),
+            'phone' => '081234567893',
+            'role' => User::ROLE_ADMIN,
+            'is_active' => true,
+        ]);
+
         // Akun pemilik kedai memakai domain @google.com.
         $ownerHendra = User::create([
             'name' => 'Hendra Wijaya',
