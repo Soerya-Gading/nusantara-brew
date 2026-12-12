@@ -38,12 +38,32 @@
                     <td>
                         <div class="row-actions">
                             @if($shop->status === 'pending')
-                                <button type="button" class="btn btn-primary btn-sm" disabled>Aktifkan</button>
-                                <button type="button" class="btn btn-secondary btn-sm" disabled>Tolak</button>
+                                <form method="POST" action="{{ route('admin.shops.status', $shop->id) }}" style="display:inline;">
+                                    @csrf
+                                    @method('PATCH')
+                                    <input type="hidden" name="status" value="active">
+                                    <button type="submit" class="btn btn-primary btn-sm">Aktifkan</button>
+                                </form>
+                                <form method="POST" action="{{ route('admin.shops.status', $shop->id) }}" style="display:inline;">
+                                    @csrf
+                                    @method('PATCH')
+                                    <input type="hidden" name="status" value="inactive">
+                                    <button type="submit" class="btn btn-secondary btn-sm">Tolak</button>
+                                </form>
                             @elseif($shop->status === 'active')
-                                <button type="button" class="btn btn-secondary btn-sm" disabled>Nonaktifkan</button>
+                                <form method="POST" action="{{ route('admin.shops.status', $shop->id) }}" style="display:inline;">
+                                    @csrf
+                                    @method('PATCH')
+                                    <input type="hidden" name="status" value="inactive">
+                                    <button type="submit" class="btn btn-secondary btn-sm">Nonaktifkan</button>
+                                </form>
                             @else
-                                <button type="button" class="btn btn-secondary btn-sm" disabled>Aktifkan kembali</button>
+                                <form method="POST" action="{{ route('admin.shops.status', $shop->id) }}" style="display:inline;">
+                                    @csrf
+                                    @method('PATCH')
+                                    <input type="hidden" name="status" value="active">
+                                    <button type="submit" class="btn btn-secondary btn-sm">Aktifkan kembali</button>
+                                </form>
                             @endif
                         </div>
                     </td>

@@ -13,24 +13,28 @@
 <section class="card dash-panel" style="margin-bottom:var(--space-5);">
     <h2 class="panel-title">Buat akun owner atau staf</h2>
     <p class="text-sm text-muted">Akun operasional tidak bisa mendaftar sendiri. Admin membuatkannya, lalu pemilik kedai menugaskan staf ke kedainya.</p>
-    <form method="POST" action="#" onsubmit="return false;" class="inline-form" style="margin-top:var(--space-4);">
+    <form method="POST" action="{{ route('admin.users.store') }}" class="inline-form" style="margin-top:var(--space-4);">
         @csrf
-        <div class="form-group" style="flex:1 1 220px;margin:0;">
+        <div class="form-group" style="flex:1 1 200px;margin:0;">
             <label for="new-name" class="form-label">Nama</label>
-            <input id="new-name" name="name" class="form-control" maxlength="120" disabled>
+            <input id="new-name" name="name" class="form-control" maxlength="100" required value="{{ old('name') }}">
         </div>
-        <div class="form-group" style="flex:1 1 220px;margin:0;">
+        <div class="form-group" style="flex:1 1 200px;margin:0;">
             <label for="new-email" class="form-label">Email</label>
-            <input id="new-email" name="email" type="email" class="form-control" maxlength="190" disabled>
+            <input id="new-email" name="email" type="email" class="form-control" maxlength="150" required value="{{ old('email') }}">
         </div>
-        <div class="form-group" style="flex:1 1 160px;margin:0;">
+        <div class="form-group" style="flex:1 1 140px;margin:0;">
             <label for="new-role" class="form-label">Peran</label>
-            <select id="new-role" name="role" class="form-control" disabled>
-                <option value="owner">Owner</option>
-                <option value="staff">Staf</option>
+            <select id="new-role" name="role" class="form-control">
+                <option value="owner" @selected(old('role') === 'owner')>Owner</option>
+                <option value="staff" @selected(old('role', 'staff') === 'staff')>Staf</option>
             </select>
         </div>
-        <button type="submit" class="btn btn-primary" disabled>Buat akun</button>
+        <div class="form-group" style="flex:1 1 160px;margin:0;">
+            <label for="new-password" class="form-label">Kata sandi <span class="text-xs text-muted">(opsional)</span></label>
+            <input id="new-password" name="password" type="password" class="form-control" minlength="6" placeholder="Default: password123">
+        </div>
+        <button type="submit" class="btn btn-primary">Buat akun</button>
     </form>
 </section>
 
@@ -57,9 +61,14 @@
                         </span>
                     </td>
                     <td>
-                        <button type="button" class="btn btn-secondary btn-sm" disabled>
-                            {{ $user->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
-                        </button>
+                        <form method="POST" action="{{ route('admin.users.status', $user->id) }}" style="display:inline;">
+                            @csrf
+                            @method('PATCH')
+                            <input type="hidden" name="is_active" value="{{ $user->is_active ? 0 : 1 }}">
+                            <button type="submit" class="btn btn-secondary btn-sm">
+                                {{ $user->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
+                            </button>
+                        </form>
                     </td>
                 </tr>
             @endforeach
