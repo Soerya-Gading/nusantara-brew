@@ -46,12 +46,14 @@
                                     <button type="button" class="btn btn-secondary btn-sm" disabled>Ubah catatan</button>
                                     <button type="button" class="btn btn-secondary btn-sm" disabled>Hapus</button>
                                 @else
-                                    <form method="POST" action="{{ route('cart.items.update', $item->id) }}" style="display:inline-flex;align-items:center;gap:var(--space-2);">
+                                    <form method="POST" action="{{ route('cart.items.update', $item->id) }}" style="display:inline-flex;align-items:center;gap:var(--space-2);flex-wrap:wrap;">
                                         @csrf
                                         @method('PATCH')
                                         <label for="quantity-{{ $item->id }}">Jumlah</label>
-                                        <input id="quantity-{{ $item->id }}" name="quantity" type="number" min="1" max="99" value="{{ $item->quantity }}" style="width:70px;padding:4px 8px;border:1px solid var(--color-border);border-radius:var(--radius-sm);" onchange="this.form.submit()">
-                                        <input type="hidden" name="note" value="{{ $item->note }}">
+                                        <input id="quantity-{{ $item->id }}" name="quantity" type="number" min="1" max="99" value="{{ $item->quantity }}" style="width:70px;padding:4px 8px;border:1px solid var(--color-border);border-radius:var(--radius-sm);">
+                                        <label for="note-{{ $item->id }}" class="sr-only">Catatan</label>
+                                        <input id="note-{{ $item->id }}" name="note" type="text" maxlength="500" value="{{ $item->note }}" placeholder="Catatan (opsional)" style="width:160px;padding:4px 8px;border:1px solid var(--color-border);border-radius:var(--radius-sm);">
+                                        <button type="submit" class="btn btn-secondary btn-sm">Simpan</button>
                                     </form>
                                     <form method="POST" action="{{ route('cart.items.destroy', $item->id) }}" style="display:inline;">
                                         @csrf

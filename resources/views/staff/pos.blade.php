@@ -23,7 +23,7 @@
                 <h2 class="pos-category-title">{{ $category->name }}</h2>
                 <div class="pos-menu-grid">
                     @foreach($category->menus as $menu)
-                        <button type="button" class="pos-menu-card" data-pos-item data-name="{{ $menu->name }}" data-price="{{ $menu->price }}" data-stock="{{ $menu->stock }}" @if($menu->stock === 0) data-sold-out="1" @endif>
+                        <button type="button" class="pos-menu-card" data-pos-item data-id="{{ $menu->id ?? '' }}" data-name="{{ $menu->name }}" data-price="{{ $menu->price }}" data-stock="{{ $menu->stock }}" @if($menu->stock === 0 || (isset($menu->is_available) && !$menu->is_available)) data-sold-out="1" @endif>
                             <span class="pos-menu-name">{{ $menu->name }}</span>
                             <span class="pos-menu-price">Rp {{ number_format($menu->price, 0, ',', '.') }}</span>
                             @if($menu->stock === 0)
@@ -50,24 +50,29 @@
             <li class="pos-cart-empty" data-pos-placeholder>Belum ada item. Pilih menu di sebelah kiri.</li>
         </ul>
 
-        <form method="POST" action="#" onsubmit="return false;" class="pos-checkout">
+        <form method="POST" action="{{ route('pos.store') }}" class="pos-checkout">
             @csrf
+            <div data-pos-inputs></div>
             <div class="form-group">
                 <label for="pos-name" class="form-label">Nama pelanggan</label>
-                <input id="pos-name" name="customer_name" class="form-control" maxlength="120" required disabled>
+                <input id="pos-name" name="customer_name" class="form-control" maxlength="120" required value="{{ old('customer_name') }}">
             </div>
             <div class="form-group">
                 <label for="pos-fulfillment" class="form-label">Layanan</label>
-                <select id="pos-fulfillment" name="fulfillment_type" class="form-control" disabled>
-                    <option value="dine_in">Dine-in</option>
-                    <option value="pickup">Pickup</option>
+                <select id="pos-fulfillment" name="fulfillment_type" class="form-control" data-pos-fulfillment>
+                    <option value="dine_in" @selected(old('fulfillment_type', 'dine_in') === 'dine_in')>Dine-in</option>
+                    <option value="pickup" @selected(old('fulfillment_type') === 'pickup')>Pickup</option>
                 </select>
+            </div>
+            <div class="form-group" data-pos-table-group>
+                <label for="pos-table" class="form-label">Nomor / label meja</label>
+                <input id="pos-table" name="table_label" class="form-control" maxlength="30" placeholder="Contoh: A3" value="{{ old('table_label') }}">
             </div>
             <div class="form-group">
                 <label for="pos-payment" class="form-label">Pembayaran</label>
-                <select id="pos-payment" name="payment_method" class="form-control" disabled>
-                    <option value="cash">Tunai</option>
-                    <option value="qris_simulation">QRIS simulasi</option>
+                <select id="pos-payment" name="payment_method" class="form-control">
+                    <option value="cash" @selected(old('payment_method', 'cash') === 'cash')>Tunai</option>
+                    <option value="qris_simulation" @selected(old('payment_method') === 'qris_simulation')>QRIS simulasi</option>
                 </select>
             </div>
 
@@ -76,8 +81,7 @@
                 <strong data-pos-total>Rp 0</strong>
             </div>
 
-            {{-- Aktifkan setelah endpoint POS tersedia. --}}
-            <button type="submit" class="btn btn-primary btn-block" disabled>Buat pesanan</button>
+            <button type="submit" class="btn btn-primary btn-block" data-pos-submit disabled>Buat pesanan</button>
             <p class="text-xs text-muted">Stok dan pembayaran diverifikasi server saat pesanan dibuat.</p>
         </form>
     </aside>

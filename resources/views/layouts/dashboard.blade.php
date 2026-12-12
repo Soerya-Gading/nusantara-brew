@@ -32,6 +32,22 @@
         </header>
 
         <main class="dash-content" id="main-content">
+            @if(session('success'))
+                <div class="alert alert-success" role="status" style="margin-bottom:var(--space-4);">
+                    {{ session('success') }}
+                </div>
+            @endif
+            @if(session('warning'))
+                <div class="alert alert-warning" role="status" style="margin-bottom:var(--space-4);">
+                    {{ session('warning') }}
+                </div>
+            @endif
+            @if($errors->any())
+                <div class="alert alert-danger" role="alert" style="margin-bottom:var(--space-4);">
+                    {{ $errors->first() }}
+                </div>
+            @endif
+
             @yield('content')
         </main>
     </div>

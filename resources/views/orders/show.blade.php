@@ -19,6 +19,17 @@
 <div class="container order-page">
     <a href="{{ route('shops.index') }}" class="cart-back-link">&larr; Kembali ke daftar kedai</a>
 
+    @if(session('success'))
+        <div class="alert alert-success" role="status" style="margin-bottom:var(--space-4);">
+            {{ session('success') }}
+        </div>
+    @endif
+    @if($errors->any())
+        <div class="alert alert-danger" role="alert" style="margin-bottom:var(--space-4);">
+            {{ $errors->first() }}
+        </div>
+    @endif
+
     <header class="order-heading">
         <div>
             <p class="order-eyebrow">Kode pesanan</p>

@@ -5,6 +5,10 @@ const totalEl = document.querySelector('[data-pos-total]');
 const countEl = document.querySelector('[data-pos-count]');
 const searchEl = document.querySelector('[data-pos-search]');
 const emptyEl = document.querySelector('[data-pos-empty]');
+const inputsEl = document.querySelector('[data-pos-inputs]');
+const submitEl = document.querySelector('[data-pos-submit]');
+const fulfillmentEl = document.querySelector('[data-pos-fulfillment]');
+const tableGroupEl = document.querySelector('[data-pos-table-group]');
 
 const lines = new Map();
 
@@ -58,6 +62,31 @@ function render() {
     placeholder.hidden = lines.size > 0;
     totalEl.textContent = rupiah(total);
     countEl.textContent = `${count} item`;
+
+    if (inputsEl) {
+        inputsEl.innerHTML = '';
+        let idx = 0;
+        lines.forEach((line) => {
+            if (!line.id) return;
+            const idInput = document.createElement('input');
+            idInput.type = 'hidden';
+            idInput.name = `items[${idx}][menu_id]`;
+            idInput.value = line.id;
+
+            const qtyInput = document.createElement('input');
+            qtyInput.type = 'hidden';
+            qtyInput.name = `items[${idx}][quantity]`;
+            qtyInput.value = line.quantity;
+
+            inputsEl.appendChild(idInput);
+            inputsEl.appendChild(qtyInput);
+            idx += 1;
+        });
+    }
+
+    if (submitEl) {
+        submitEl.disabled = lines.size === 0;
+    }
 }
 
 document.querySelectorAll('[data-pos-item]').forEach((button) => {
@@ -66,6 +95,7 @@ document.querySelectorAll('[data-pos-item]').forEach((button) => {
             return;
         }
 
+        const id = button.dataset.id;
         const name = button.dataset.name;
         const price = Number(button.dataset.price);
         const stock = Number(button.dataset.stock);
@@ -76,12 +106,20 @@ document.querySelectorAll('[data-pos-item]').forEach((button) => {
                 existing.quantity += 1;
             }
         } else {
-            lines.set(name, { price, stock, quantity: 1 });
+            lines.set(name, { id, price, stock, quantity: 1 });
         }
 
         render();
     });
 });
+
+if (fulfillmentEl && tableGroupEl) {
+    const syncTableVisibility = () => {
+        tableGroupEl.hidden = fulfillmentEl.value !== 'dine_in';
+    };
+    fulfillmentEl.addEventListener('change', syncTableVisibility);
+    syncTableVisibility();
+}
 
 if (searchEl) {
     searchEl.addEventListener('input', () => {

@@ -13,6 +13,7 @@
     ];
     $staffNav = [
         ['label' => 'Antrean pesanan', 'route' => 'staff.queue'],
+        ['label' => 'Kasir', 'route' => 'staff.pos'],
         ['label' => 'Riwayat kedai', 'route' => 'staff.history'],
     ];
     $adminNav = [
