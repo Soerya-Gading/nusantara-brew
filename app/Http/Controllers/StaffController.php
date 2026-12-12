@@ -7,10 +7,13 @@ use App\Models\CoffeeShop;
 use App\Models\Menu;
 use App\Models\Order;
 use App\Models\OrderItem;
+use App\Models\OrderStatusHistory;
 use App\Services\OrderWorkflowService;
 use App\Services\PaymentService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 
 class StaffController extends Controller
 {
@@ -21,7 +24,7 @@ class StaffController extends Controller
 
     protected function getStaffShop(): CoffeeShop
     {
-        $shop = auth()->user()->assignedShop()->first();
+        $shop = auth()->user()?->currentShop();
         if (!$shop) {
             abort(403, 'Anda belum ditugaskan ke kedai kopi manapun.');
         }
@@ -141,5 +144,146 @@ class StaffController extends Controller
             ],
             'nav' => $this->staffNav(),
         ]);
+    }
+
+    public function storePos(Request $request)
+    {
+        $shop = $this->getStaffShop();
+        $staff = auth()->user();
+
+        $validated = $request->validate([
+            'customer_name' => ['required', 'string', 'max:120'],
+            'fulfillment_type' => ['required', 'in:pickup,dine_in'],
+            'table_label' => ['nullable', 'string', 'max:30'],
+            'payment_method' => ['required', 'in:cash,qris_simulation'],
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.menu_id' => ['required', 'integer'],
+            'items.*.quantity' => ['required', 'integer', 'min:1', 'max:99'],
+        ], [
+            'customer_name.required' => 'Nama pelanggan wajib diisi.',
+            'items.required' => 'Pilih minimal satu menu sebelum membuat pesanan.',
+            'items.min' => 'Pilih minimal satu menu sebelum membuat pesanan.',
+        ]);
+
+        if ($validated['fulfillment_type'] === Order::FULFILLMENT_DINE_IN && empty(trim((string) ($validated['table_label'] ?? '')))) {
+            return redirect()->back()->withInput()->withErrors([
+                'table_label' => 'Nomor atau label meja wajib diisi untuk dine-in.',
+            ]);
+        }
+
+        // Gabungkan item dengan menu_id sama agar penguncian dan pengurangan stok konsisten
+        $groupedItems = [];
+        foreach ($validated['items'] as $row) {
+            $menuId = (int) $row['menu_id'];
+            $qty = (int) $row['quantity'];
+            $groupedItems[$menuId] = ($groupedItems[$menuId] ?? 0) + $qty;
+        }
+
+        try {
+            $order = DB::transaction(function () use ($shop, $staff, $validated, $groupedItems) {
+                $menuIds = array_keys($groupedItems);
+                sort($menuIds);
+
+                $menus = Menu::with('category')
+                    ->whereIn('id', $menuIds)
+                    ->orderBy('id', 'asc')
+                    ->lockForUpdate()
+                    ->get()
+                    ->keyBy('id');
+
+                $totalAmount = 0;
+                $itemsData = [];
+
+                foreach ($groupedItems as $menuId => $qty) {
+                    $menu = $menus->get($menuId);
+                    if (!$menu || $menu->coffee_shop_id !== $shop->id) {
+                        throw new UnprocessableEntityHttpException('Menu tidak ditemukan pada kedai ini.');
+                    }
+                    if (!$menu->is_active || !$menu->is_available) {
+                        throw new UnprocessableEntityHttpException("Menu '{$menu->name}' sedang tidak tersedia.");
+                    }
+                    if (!$menu->category || !$menu->category->is_active) {
+                        throw new UnprocessableEntityHttpException("Kategori menu '{$menu->name}' sedang dinonaktifkan.");
+                    }
+                    if ($menu->stock < $qty) {
+                        throw new UnprocessableEntityHttpException("Stok menu '{$menu->name}' tidak mencukupi (tersisa {$menu->stock}).");
+                    }
+
+                    $lineTotal = $menu->price * $qty;
+                    $totalAmount += $lineTotal;
+                    $itemsData[] = [
+                        'menu' => $menu,
+                        'menu_id' => $menu->id,
+                        'menu_name_snapshot' => $menu->name,
+                        'unit_price' => $menu->price,
+                        'quantity' => $qty,
+                        'line_total' => $lineTotal,
+                    ];
+                }
+
+                $datePrefix = 'NB-' . now()->format('Ymd') . '-';
+                do {
+                    $orderCode = $datePrefix . strtoupper(Str::random(4));
+                } while (Order::where('order_code', $orderCode)->exists());
+
+                $isCash = $validated['payment_method'] === Order::METHOD_CASH;
+                $syntheticVersion = (int) (Order::where('cart_id', 0)->max('cart_version') ?? 0) + 1;
+
+                $order = Order::create([
+                    'order_code' => $orderCode,
+                    'user_id' => $staff->id,
+                    'coffee_shop_id' => $shop->id,
+                    'cart_id' => 0,
+                    'cart_version' => $syntheticVersion,
+                    'shop_name_snapshot' => $shop->name,
+                    'shop_address_snapshot' => $shop->address,
+                    'customer_name_snapshot' => trim($validated['customer_name']),
+                    'customer_phone_snapshot' => $staff->phone ?? '-',
+                    'fulfillment_type' => $validated['fulfillment_type'],
+                    'table_label' => $validated['fulfillment_type'] === Order::FULFILLMENT_DINE_IN
+                        ? trim((string) ($validated['table_label'] ?? ''))
+                        : null,
+                    'status' => $isCash ? Order::STATUS_QUEUED : Order::STATUS_PENDING_PAYMENT,
+                    'payment_method' => $validated['payment_method'],
+                    'payment_status' => $isCash ? Order::PAYMENT_PAID : Order::PAYMENT_PENDING,
+                    'total_amount' => $totalAmount,
+                    'paid_at' => $isCash ? now() : null,
+                    'paid_by_user_id' => $isCash ? $staff->id : null,
+                    'expires_at' => $isCash ? null : now()->addMinutes(15),
+                ]);
+
+                foreach ($itemsData as $itemRow) {
+                    OrderItem::create([
+                        'order_id' => $order->id,
+                        'menu_id' => $itemRow['menu_id'],
+                        'menu_name_snapshot' => $itemRow['menu_name_snapshot'],
+                        'unit_price' => $itemRow['unit_price'],
+                        'quantity' => $itemRow['quantity'],
+                        'line_total' => $itemRow['line_total'],
+                    ]);
+
+                    $itemRow['menu']->decrement('stock', $itemRow['quantity']);
+                }
+
+                OrderStatusHistory::create([
+                    'order_id' => $order->id,
+                    'actor_user_id' => $staff->id,
+                    'event' => 'pos_created',
+                    'from_status' => null,
+                    'to_status' => $order->status,
+                    'from_payment_status' => null,
+                    'to_payment_status' => $order->payment_status,
+                    'reason' => "Pesanan kasir dibuat oleh {$staff->name}",
+                    'created_at' => now(),
+                ]);
+
+                return $order;
+            });
+
+            return redirect()->route('orders.show', ['order_code' => $order->order_code])
+                ->with('success', 'Pesanan kasir berhasil dibuat.');
+        } catch (UnprocessableEntityHttpException $e) {
+            return redirect()->back()->withInput()->withErrors(['pos' => $e->getMessage()]);
+        }
     }
 }

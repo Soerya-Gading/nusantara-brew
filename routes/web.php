@@ -41,18 +41,18 @@ Route::middleware('auth')->group(function () {
     Route::post('/keluar', [AuthController::class, 'logout'])->name('logout');
 
     // Pelanggan: keranjang, checkout, pesanan, dan riwayat
-    Route::get('/keranjang', [PageController::class, 'cart'])->name('cart.index');
+    Route::get('/keranjang', [CartController::class, 'index'])->name('cart.index');
     Route::post('/keranjang/item', [CartController::class, 'addItem'])->name('cart.items.store');
     Route::patch('/keranjang/item/{cartItem}', [CartController::class, 'updateItem'])->name('cart.items.update');
     Route::delete('/keranjang/item/{cartItem}', [CartController::class, 'removeItem'])->name('cart.items.destroy');
     Route::post('/keranjang/ganti-toko', [CartController::class, 'switchShop'])->name('cart.switch-shop');
 
-    Route::get('/checkout', [PageController::class, 'checkout'])->name('checkout.index');
+    Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
     Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
 
-    Route::get('/pesanan', [PageController::class, 'order'])->name('orders.show');
-    Route::get('/pesanan/struk', [PageController::class, 'receipt'])->name('orders.receipt');
-    Route::get('/riwayat', [PageController::class, 'customerOrders'])->name('orders.history');
+    Route::get('/pesanan', [OrderController::class, 'show'])->name('orders.show');
+    Route::get('/pesanan/struk', [OrderController::class, 'receipt'])->name('orders.receipt');
+    Route::get('/riwayat', [OrderController::class, 'history'])->name('orders.history');
 
     Route::post('/pesanan/{order}/bayar', [OrderController::class, 'pay'])->name('orders.pay');
     Route::post('/pesanan/{order}/batal', [OrderController::class, 'cancel'])->name('orders.cancel');
@@ -73,27 +73,27 @@ Route::middleware(['auth', 'role:owner'])
     ->prefix('owner')
     ->name('owner.')
     ->group(function () {
-        Route::get('/', [PageController::class, 'ownerDashboard'])->name('dashboard');
-        Route::get('/pesanan', [PageController::class, 'ownerOrders'])->name('orders');
+        Route::get('/', [OwnerController::class, 'dashboard'])->name('dashboard');
+        Route::get('/pesanan', [OwnerController::class, 'orders'])->name('orders');
 
-        Route::get('/menu', [PageController::class, 'ownerMenu'])->name('menu');
+        Route::get('/menu', [OwnerController::class, 'menu'])->name('menu');
         Route::post('/menu', [OwnerController::class, 'storeMenu'])->name('menu.store');
         Route::put('/menu/{menu}', [OwnerController::class, 'updateMenu'])->name('menu.update');
         Route::post('/menu/{menu}/stok', [OwnerController::class, 'restockMenu'])->name('menu.restock');
 
-        Route::get('/kategori', [PageController::class, 'ownerCategories'])->name('categories');
+        Route::get('/kategori', [OwnerController::class, 'categories'])->name('categories');
         Route::post('/kategori', [OwnerController::class, 'storeCategory'])->name('categories.store');
         Route::put('/kategori/{category}', [OwnerController::class, 'updateCategory'])->name('categories.update');
 
-        Route::get('/toko', [PageController::class, 'ownerShop'])->name('shop');
+        Route::get('/toko', [OwnerController::class, 'shop'])->name('shop');
         Route::put('/toko', [OwnerController::class, 'updateShop'])->name('shop.update');
         Route::put('/toko/penerimaan', [OwnerController::class, 'updateAcceptance'])->name('shop.acceptance');
 
-        Route::get('/staf', [PageController::class, 'ownerStaff'])->name('staff');
+        Route::get('/staf', [OwnerController::class, 'staff'])->name('staff');
         Route::post('/staf', [OwnerController::class, 'assignStaff'])->name('staff.assign');
         Route::delete('/staf/{user}', [OwnerController::class, 'removeStaff'])->name('staff.remove');
 
-        Route::get('/laporan', [PageController::class, 'ownerReports'])->name('reports');
+        Route::get('/laporan', [OwnerController::class, 'reports'])->name('reports');
     });
 
 /*
@@ -102,10 +102,10 @@ Route::middleware(['auth', 'role:owner'])
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth', 'role:staff,owner'])->group(function () {
-    Route::get('/staf', [PageController::class, 'staffDashboard'])->name('staff.queue');
-    Route::get('/staf/riwayat', [PageController::class, 'staffHistory'])->name('staff.history');
-    Route::get('/kasir', [PageController::class, 'staffPos'])->name('staff.pos');
-    Route::post('/kasir', [StaffController::class, 'pos'])->name('pos.store');
+    Route::get('/staf', [StaffController::class, 'queue'])->name('staff.queue');
+    Route::get('/staf/riwayat', [StaffController::class, 'history'])->name('staff.history');
+    Route::get('/kasir', [StaffController::class, 'pos'])->name('staff.pos');
+    Route::post('/kasir', [StaffController::class, 'storePos'])->name('pos.store');
 });
 
 /*
@@ -117,10 +117,10 @@ Route::middleware(['auth', 'role:admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
-        Route::get('/', [PageController::class, 'adminDashboard'])->name('dashboard');
-        Route::get('/toko', [PageController::class, 'adminShops'])->name('shops');
+        Route::get('/', [AdminController::class, 'dashboard'])->name('dashboard');
+        Route::get('/toko', [AdminController::class, 'shops'])->name('shops');
         Route::patch('/toko/{coffeeShop}', [AdminController::class, 'updateShopStatus'])->name('shops.status');
-        Route::get('/pengguna', [PageController::class, 'adminUsers'])->name('users');
+        Route::get('/pengguna', [AdminController::class, 'users'])->name('users');
         Route::post('/pengguna', [AdminController::class, 'storeUser'])->name('users.store');
         Route::patch('/pengguna/{user}', [AdminController::class, 'updateUserStatus'])->name('users.status');
     });
