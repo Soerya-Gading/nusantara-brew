@@ -11,8 +11,10 @@
 .logo-mark--sm { width: 32px; height: 32px; }
 .logo-mark--lg { width: 72px; height: 72px; margin: 0 auto var(--space-5); }
 .logo-mark-tile { fill: var(--color-primary-dark); }
-.logo-mark-letters { stroke: #FFFDFB; }
-.logo-mark-crease { stroke: #D9A06C; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.logo-mark-cup { fill: #FFFDFB; }
+.logo-mark-handle { stroke: #FFFDFB; }
+.logo-mark-bean { fill: #D9A06C; }
+.logo-mark-crease { stroke: var(--color-primary-dark); stroke-dasharray: 1; stroke-dashoffset: 0; }
 a:hover > .logo-mark .logo-mark-crease { animation: crease 500ms ease-out; }
 @keyframes crease { from { stroke-dashoffset: 1; } }
 
