@@ -30,6 +30,7 @@ class CoffeeShop extends Model
     protected function casts(): array
     {
         return [
+            'owner_user_id' => 'integer',
             'is_accepting_orders' => 'boolean',
         ];
     }

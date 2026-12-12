@@ -4,10 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\CoffeeShopStaff;
 use App\Models\Order;
+use App\Models\User;
 use App\Services\OrderWorkflowService;
 use App\Services\PaymentService;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 
 class OrderController extends Controller
 {
@@ -29,13 +30,21 @@ class OrderController extends Controller
             $order = Order::with('items')->where('user_id', $user->id)->latest()->first();
         }
 
-        if (!$order) {
+        if (! $order) {
             abort(404, 'Belum ada pesanan yang ditemukan.');
         }
 
         $this->authorizeOrderAccess($order, $user);
 
-        return view('orders.show', compact('order'));
+        if ($order->isExpired()) {
+            $this->workflowService->expireUnpaidOrders($order->coffee_shop_id);
+            $order->refresh();
+        }
+
+        $canPay = $order->user_id === $user->id;
+        $canCancel = $canPay || $this->isShopOperator($order, $user);
+
+        return view('orders.show', compact('order', 'canPay', 'canCancel'));
     }
 
     public function receipt(Request $request)
@@ -51,7 +60,7 @@ class OrderController extends Controller
             $order = Order::with('items')->where('user_id', $user->id)->latest()->first();
         }
 
-        if (!$order) {
+        if (! $order) {
             abort(404, 'Pesanan tidak ditemukan.');
         }
 
@@ -84,7 +93,12 @@ class OrderController extends Controller
             abort(403, 'Anda hanya dapat membayar pesanan milik Anda sendiri.');
         }
 
-        $this->paymentService->simulateQrisPayment($order, $user);
+        try {
+            $this->paymentService->simulateQrisPayment($order, $user);
+        } catch (UnprocessableEntityHttpException $e) {
+            return redirect()->route('orders.show', ['order_code' => $order->order_code])
+                ->withErrors(['order' => $e->getMessage()]);
+        }
 
         return redirect()->route('orders.show', ['order_code' => $order->order_code])
             ->with('success', 'Simulasi pembayaran QRIS berhasil! Pesanan masuk antrean kedai.');
@@ -93,9 +107,21 @@ class OrderController extends Controller
     public function cancel(Order $order)
     {
         $user = auth()->user();
-        $this->authorizeOrderAccess($order, $user);
+        $isShopOperator = $this->isShopOperator($order, $user);
 
-        $this->workflowService->cancelOrder($order, $user, 'Dibatalkan oleh pelanggan');
+        // Konsep §7.3: hanya pelanggan pemilik atau petugas kedai; admin tidak mengubah transaksi
+        if ($order->user_id !== $user->id && ! $isShopOperator) {
+            abort(403, 'Anda tidak memiliki hak untuk membatalkan pesanan ini.');
+        }
+
+        $reason = $isShopOperator ? 'Dibatalkan oleh petugas kedai' : 'Dibatalkan oleh pelanggan';
+
+        try {
+            $this->workflowService->cancelOrder($order, $user, $reason);
+        } catch (UnprocessableEntityHttpException $e) {
+            return redirect()->route('orders.show', ['order_code' => $order->order_code])
+                ->withErrors(['order' => $e->getMessage()]);
+        }
 
         return redirect()->route('orders.show', ['order_code' => $order->order_code])
             ->with('success', 'Pesanan telah dibatalkan.');
@@ -111,14 +137,21 @@ class OrderController extends Controller
             return;
         }
 
-        if ($user->isOwner() && $order->coffeeShop && $order->coffeeShop->owner_user_id === $user->id) {
-            return;
-        }
-
-        if ($user->isStaff() && CoffeeShopStaff::where('coffee_shop_id', $order->coffee_shop_id)->where('user_id', $user->id)->exists()) {
+        if ($this->isShopOperator($order, $user)) {
             return;
         }
 
         abort(403, 'Anda tidak memiliki hak akses untuk pesanan ini.');
+    }
+
+    private function isShopOperator(Order $order, User $user): bool
+    {
+        if ($user->isOwner()) {
+            return $order->coffeeShop?->owner_user_id === $user->id;
+        }
+
+        return $user->isStaff() && CoffeeShopStaff::where('coffee_shop_id', $order->coffee_shop_id)
+            ->where('user_id', $user->id)
+            ->exists();
     }
 }

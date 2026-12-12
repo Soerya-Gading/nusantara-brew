@@ -21,6 +21,8 @@ class Cart extends Model
     protected function casts(): array
     {
         return [
+            'user_id' => 'integer',
+            'coffee_shop_id' => 'integer',
             'version' => 'integer',
         ];
     }

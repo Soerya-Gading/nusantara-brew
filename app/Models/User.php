@@ -17,8 +17,11 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     public const ROLE_CUSTOMER = 'customer';
+
     public const ROLE_OWNER = 'owner';
+
     public const ROLE_STAFF = 'staff';
+
     public const ROLE_ADMIN = 'admin';
 
     protected $fillable = [
@@ -105,7 +108,7 @@ class User extends Authenticatable
     public function getActiveShop(): ?CoffeeShop
     {
         if ($this->isOwner()) {
-            return $this->coffeeShops()->first();
+            return $this->coffeeShops()->orderBy('id')->first();
         }
 
         if ($this->isStaff()) {

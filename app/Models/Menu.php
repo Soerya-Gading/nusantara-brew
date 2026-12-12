@@ -28,6 +28,8 @@ class Menu extends Model
     protected function casts(): array
     {
         return [
+            'coffee_shop_id' => 'integer',
+            'category_id' => 'integer',
             'price' => 'integer',
             'stock' => 'integer',
             'is_active' => 'boolean',
@@ -89,7 +91,7 @@ class Menu extends Model
     public function scopeAvailable($query)
     {
         return $query->where('is_active', true)
-                     ->where('is_available', true)
-                     ->where('stock', '>', 0);
+            ->where('is_available', true)
+            ->where('stock', '>', 0);
     }
 }

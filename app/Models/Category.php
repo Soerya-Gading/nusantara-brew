@@ -23,6 +23,7 @@ class Category extends Model
     protected function casts(): array
     {
         return [
+            'coffee_shop_id' => 'integer',
             'is_active' => 'boolean',
             'sort_order' => 'integer',
         ];

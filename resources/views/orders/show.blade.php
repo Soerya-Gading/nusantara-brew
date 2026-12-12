@@ -16,7 +16,7 @@
 @endphp
 
 @section('content')
-<div class="container order-page">
+<div class="container order-page" data-order-status="{{ $order->status }}">
     <a href="{{ route('shops.index') }}" class="cart-back-link">&larr; Kembali ke daftar kedai</a>
 
     @if(session('success'))
@@ -36,7 +36,7 @@
             <h1>{{ $order->order_code }}</h1>
             <p class="text-muted">{{ $order->shop_name_snapshot }}</p>
         </div>
-        <span class="badge {{ $order->status === 'cancelled' ? 'badge-danger' : 'badge-warning' }}">{{ $statusLabel }}</span>
+        <span class="badge {{ $order->badge_class }}">{{ $statusLabel }}</span>
     </header>
 
     @if($order->status === 'pending_payment')
@@ -50,22 +50,21 @@
                 <p class="order-simulation-note"><strong>SIMULASI PEMBAYARAN — bukan QRIS nyata.</strong> Tidak ada dana yang diproses.</p>
             </div>
             <div style="display:flex;gap:var(--space-2);flex-wrap:wrap;align-items:center;">
-                @if(request()->routeIs('preview.*') || !isset($order->id))
-                    <button type="button" class="btn btn-primary" disabled>Simulasikan pembayaran berhasil</button>
+                @if($canPay && $order->payment_method === 'qris_simulation')
+                    <form method="POST" action="{{ route('orders.pay', $order->id) }}">
+                        @csrf
+                        <button type="submit" class="btn btn-primary">Simulasikan pembayaran berhasil</button>
+                    </form>
+                @elseif($canPay)
+                    <p class="badge badge-warning" style="margin:0;">Silakan bayar tunai di kasir kedai</p>
                 @else
-                    @if($order->payment_method === 'qris_simulation')
-                        <form method="POST" action="{{ route('orders.pay', $order->id) }}">
-                            @csrf
-                            <button type="submit" class="btn btn-primary">Simulasikan pembayaran berhasil</button>
-                        </form>
-                    @else
-                        <p class="badge badge-warning" style="margin:0;">Silakan bayar tunai di kasir kedai</p>
-                    @endif
+                    <p class="badge badge-warning" style="margin:0;">Menunggu pembayaran pelanggan</p>
+                @endif
+                @if($canCancel)
                     <form method="POST" action="{{ route('orders.cancel', $order->id) }}">
                         @csrf
                         <button type="submit" class="btn btn-secondary">Batalkan pesanan</button>
                     </form>
-                    <!-- disabled -->
                 @endif
             </div>
         </section>
@@ -74,6 +73,9 @@
     <div class="order-layout">
         <section class="card order-panel" aria-labelledby="timeline-title">
             <h2 id="timeline-title">Status pesanan</h2>
+            @if($order->status === 'cancelled')
+                <p class="text-sm">{{ $order->cancellation_reason ?? 'Pesanan dibatalkan.' }}</p>
+            @else
             <ol class="order-timeline">
                 @foreach($steps as $key => $label)
                     @php $state = $loop->index < $currentIndex ? 'completed' : ($loop->index === $currentIndex ? 'active' : ''); @endphp
@@ -84,6 +86,7 @@
                     </li>
                 @endforeach
             </ol>
+            @endif
         </section>
 
         <section class="card order-panel" aria-labelledby="detail-title">
@@ -131,4 +134,5 @@
 
 @section('scripts')
 <script src="{{ asset('assets/js/order-countdown.js') }}" defer></script>
+<script src="{{ asset('assets/js/live.js') }}" defer></script>
 @endsection

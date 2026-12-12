@@ -24,6 +24,8 @@ class OrderItem extends Model
     protected function casts(): array
     {
         return [
+            'order_id' => 'integer',
+            'menu_id' => 'integer',
             'unit_price' => 'integer',
             'quantity' => 'integer',
             'line_total' => 'integer',

@@ -18,10 +18,14 @@ use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 
 class CheckoutService
 {
+    public function __construct(
+        protected OrderWorkflowService $workflowService
+    ) {}
+
     public function checkout(User $user, array $data): Order
     {
         $fulfillmentType = $data['fulfillment_type'] ?? Order::FULFILLMENT_PICKUP;
-        if (!in_array($fulfillmentType, [Order::FULFILLMENT_PICKUP, Order::FULFILLMENT_DINE_IN], true)) {
+        if (! in_array($fulfillmentType, [Order::FULFILLMENT_PICKUP, Order::FULFILLMENT_DINE_IN], true)) {
             throw new InvalidArgumentException('Jenis pemesanan tidak valid.');
         }
 
@@ -51,12 +55,24 @@ class CheckoutService
             : null;
 
         $paymentMethod = $data['payment_method'] ?? Order::METHOD_QRIS;
-        if (!in_array($paymentMethod, [Order::METHOD_QRIS, Order::METHOD_CASH], true)) {
+        if (! in_array($paymentMethod, [Order::METHOD_QRIS, Order::METHOD_CASH], true)) {
             throw new InvalidArgumentException('Metode pembayaran tidak valid.');
         }
 
-        return DB::transaction(function () use (
+        $expectedVersion = isset($data['cart_version']) ? (int) $data['cart_version'] : null;
+
+        // BR-19: lepaskan stok pesanan kedaluwarsa lebih dulu agar tidak menunggu scheduler
+        $shopId = Cart::where('user_id', $user->id)->value('coffee_shop_id');
+        if ($shopId) {
+            $this->workflowService->expireUnpaidOrders((int) $shopId);
+        }
+
+        $hasPriceChanged = false;
+
+        $order = DB::transaction(function () use (
             $user,
+            $expectedVersion,
+            &$hasPriceChanged,
             $fulfillmentType,
             $tableLabel,
             $customerName,
@@ -66,19 +82,29 @@ class CheckoutService
         ) {
             // 1. Kunci Cart
             $cart = Cart::where('user_id', $user->id)->lockForUpdate()->first();
-            if (!$cart || !$cart->coffee_shop_id) {
+            if (! $cart) {
                 throw new UnprocessableEntityHttpException('Keranjang belanja Anda masih kosong.');
             }
 
-            // BR-20: Cek idempotensi pasangan (cart_id, cart_version)
+            // BR-20: Cek idempotensi pasangan (cart_id, cart_version) sebelum memeriksa isi keranjang,
+            // karena keranjang sudah dikosongkan ketika checkout versi yang sama dikirim ulang.
             $existingOrder = Order::where('cart_id', $cart->id)
-                ->where('cart_version', $cart->version)
+                ->where('cart_version', $expectedVersion ?? $cart->version)
                 ->first();
             if ($existingOrder) {
                 if ($existingOrder->user_id !== $user->id) {
                     abort(403);
                 }
+
                 return $existingOrder->load('items');
+            }
+
+            if (! $cart->coffee_shop_id) {
+                throw new UnprocessableEntityHttpException('Keranjang belanja Anda masih kosong.');
+            }
+
+            if ($expectedVersion !== null && $expectedVersion !== $cart->version) {
+                throw new ConflictHttpException('Isi keranjang telah berubah sejak halaman checkout dibuka. Silakan periksa kembali pesanan Anda.');
             }
 
             $cartItems = CartItem::where('cart_id', $cart->id)->get();
@@ -97,15 +123,14 @@ class CheckoutService
 
             // 3. Validasi Kedai
             $shop = CoffeeShop::lockForUpdate()->find($cart->coffee_shop_id);
-            if (!$shop || $shop->status !== 'active' || !$shop->is_accepting_orders) {
+            if (! $shop || $shop->status !== 'active' || ! $shop->is_accepting_orders) {
                 throw new UnprocessableEntityHttpException('Kedai kopi sedang tutup atau tidak menerima pesanan baru.');
             }
 
             // 4. Validasi Menu, Kategori, Harga & Stok
-            $hasPriceChanged = false;
             foreach ($cartItems as $item) {
                 $menu = $menus->get($item->menu_id);
-                if (!$menu) {
+                if (! $menu) {
                     throw new UnprocessableEntityHttpException('Salah satu menu dalam keranjang tidak ditemukan.');
                 }
 
@@ -113,11 +138,11 @@ class CheckoutService
                     throw new ConflictHttpException('Menu tidak berasal dari kedai yang sama.');
                 }
 
-                if (!$menu->is_active || !$menu->is_available) {
+                if (! $menu->is_active || ! $menu->is_available) {
                     throw new UnprocessableEntityHttpException("Menu '{$menu->name}' sedang tidak tersedia.");
                 }
 
-                if (!$menu->category || !$menu->category->is_active) {
+                if (! $menu->category || ! $menu->category->is_active) {
                     throw new UnprocessableEntityHttpException("Kategori menu '{$menu->name}' sedang dinonaktifkan.");
                 }
 
@@ -137,7 +162,9 @@ class CheckoutService
             if ($hasPriceChanged) {
                 $cart->version += 1;
                 $cart->save();
-                throw new ConflictHttpException('Harga menu telah diperbarui oleh kedai. Silakan periksa kembali total pesanan Anda.');
+
+                // Penawaran baru harus ter-commit; exception dilempar di luar transaksi
+                return null;
             }
 
             // 5. Hitung total rupiah utuh (BR-07, BR-09)
@@ -221,13 +248,19 @@ class CheckoutService
 
             return $order->load(['items', 'coffeeShop']);
         });
+
+        if ($hasPriceChanged) {
+            throw new ConflictHttpException('Harga menu telah diperbarui oleh kedai. Silakan periksa kembali total pesanan Anda.');
+        }
+
+        return $order;
     }
 
     private function generateUniqueOrderCode(): string
     {
-        $datePrefix = 'NB-' . now()->format('Ymd') . '-';
+        $datePrefix = 'NB-'.now()->format('Ymd').'-';
         do {
-            $code = $datePrefix . strtoupper(Str::random(4));
+            $code = $datePrefix.strtoupper(Str::random(4));
         } while (Order::where('order_code', $code)->exists());
 
         return $code;

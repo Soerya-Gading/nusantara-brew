@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Order;
 use App\Services\CartService;
 use App\Services\CheckoutService;
 use Illuminate\Http\Request;
@@ -20,7 +19,7 @@ class CheckoutController extends Controller
     {
         $cart = $this->cartService->getCartForUser(auth()->user());
 
-        if (!$cart || $cart->items->isEmpty()) {
+        if (! $cart || $cart->items->isEmpty()) {
             return redirect()->route('cart.index')->with('warning', 'Keranjang belanja Anda masih kosong.');
         }
 
@@ -30,6 +29,7 @@ class CheckoutController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
+            'cart_version' => ['nullable', 'integer', 'min:1'],
             'fulfillment_type' => ['required', 'in:pickup,dine_in'],
             'table_label' => ['nullable', 'string', 'max:30', 'required_if:fulfillment_type,dine_in'],
             'customer_name' => ['required', 'string', 'max:120'],

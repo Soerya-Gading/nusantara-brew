@@ -143,11 +143,17 @@ class OrderWorkflowService
         });
     }
 
-    public function expireUnpaidOrders(): int
+    /**
+     * Batalkan pesanan belum bayar yang melewati tenggat dan kembalikan stoknya.
+     * Dipanggil scheduler untuk semua kedai, dan per kedai saat halaman/transaksi
+     * kedai diakses agar stok tidak tertahan ketika scheduler tidak berjalan.
+     */
+    public function expireUnpaidOrders(?int $coffeeShopId = null): int
     {
         $expiredOrders = Order::where('status', Order::STATUS_PENDING_PAYMENT)
             ->where('payment_status', Order::PAYMENT_PENDING)
             ->where('expires_at', '<=', now())
+            ->when($coffeeShopId, fn ($query) => $query->where('coffee_shop_id', $coffeeShopId))
             ->get();
 
         $count = 0;

@@ -17,6 +17,7 @@
     <!-- onsubmit="return false;" disabled -->
     <form method="POST" action="{{ request()->routeIs('preview.checkout') ? '#' : route('checkout.store') }}" @if(request()->routeIs('preview.checkout')) onsubmit="return false;" @endif class="cart-layout" id="checkout-form">
         @csrf
+        <input type="hidden" name="cart_version" value="{{ $cart->version }}">
         <div class="checkout-sections">
             <section class="card cart-panel">
                 <h2>Cara menikmati pesanan</h2>

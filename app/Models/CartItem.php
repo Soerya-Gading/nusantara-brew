@@ -20,6 +20,8 @@ class CartItem extends Model
     ];
 
     protected $casts = [
+        'cart_id' => 'integer',
+        'menu_id' => 'integer',
         'quantity' => 'integer',
         'unit_price_seen' => 'integer',
     ];

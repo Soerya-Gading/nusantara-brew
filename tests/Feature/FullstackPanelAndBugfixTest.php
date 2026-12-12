@@ -43,10 +43,11 @@ class FullstackPanelAndBugfixTest extends TestCase
         // Paksa order menjadi kedaluwarsa
         $order->update(['expires_at' => now()->subMinute()]);
 
-        // Simulasi pembayaran harus menolak (422/redirect) NAMUN pembatalan & pengembalian stok HARUS tersimpan
+        // Simulasi pembayaran harus menolak dengan pesan di halaman pesanan NAMUN pembatalan & pengembalian stok HARUS tersimpan
         $this->actingAs($customer)
-            ->post('/pesanan/' . $order->id . '/bayar')
-            ->assertStatus(422);
+            ->post('/pesanan/'.$order->id.'/bayar')
+            ->assertRedirect(route('orders.show', ['order_code' => $order->order_code]))
+            ->assertSessionHasErrors('order');
 
         $order->refresh();
         $menu->refresh();
@@ -91,7 +92,7 @@ class FullstackPanelAndBugfixTest extends TestCase
         $pendingShop = CoffeeShop::where('status', 'pending')->firstOrFail();
 
         $this->actingAs($admin)
-            ->patch('/admin/toko/' . $pendingShop->id, ['status' => 'active'])
+            ->patch('/admin/toko/'.$pendingShop->id, ['status' => 'active'])
             ->assertRedirect();
 
         $this->assertSame('active', $pendingShop->fresh()->status);
@@ -110,7 +111,7 @@ class FullstackPanelAndBugfixTest extends TestCase
         $this->assertTrue($created->is_active);
 
         $this->actingAs($admin)
-            ->patch('/admin/pengguna/' . $created->id, ['is_active' => 0])
+            ->patch('/admin/pengguna/'.$created->id, ['is_active' => 0])
             ->assertRedirect();
 
         $this->assertFalse($created->fresh()->is_active);
@@ -133,7 +134,7 @@ class FullstackPanelAndBugfixTest extends TestCase
         $category = Category::where('coffee_shop_id', $shop->id)->where('name', 'Non Kopi')->firstOrFail();
 
         $this->actingAs($owner)
-            ->put('/owner/kategori/' . $category->id, [
+            ->put('/owner/kategori/'.$category->id, [
                 'name' => 'Minuman Non Kopi',
                 'description' => 'Matcha, cokelat, teh',
                 'sort_order' => 4,
@@ -175,7 +176,7 @@ class FullstackPanelAndBugfixTest extends TestCase
         ]);
 
         $this->actingAs($owner)
-            ->delete('/owner/staf/' . $candidate->id)
+            ->delete('/owner/staf/'.$candidate->id)
             ->assertRedirect(route('owner.staff'));
 
         $this->assertDatabaseMissing('coffee_shop_staff', [

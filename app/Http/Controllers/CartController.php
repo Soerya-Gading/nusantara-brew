@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\CartService;
 use Illuminate\Http\Request;
+use InvalidArgumentException;
 use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 
@@ -66,7 +67,7 @@ class CartController extends Controller
                 'quantity' => $validated['quantity'],
                 'note' => $validated['note'] ?? null,
             ]);
-        } catch (UnprocessableEntityHttpException $e) {
+        } catch (UnprocessableEntityHttpException|InvalidArgumentException $e) {
             if ($request->expectsJson()) {
                 return response()->json(['message' => $e->getMessage()], 422);
             }
@@ -82,12 +83,20 @@ class CartController extends Controller
             'note' => ['nullable', 'string', 'max:500'],
         ]);
 
-        $this->cartService->updateItem(
-            auth()->user(),
-            $cartItemId,
-            $validated['quantity'],
-            $validated['note'] ?? null
-        );
+        try {
+            $this->cartService->updateItem(
+                auth()->user(),
+                $cartItemId,
+                $validated['quantity'],
+                $validated['note'] ?? null
+            );
+        } catch (UnprocessableEntityHttpException|InvalidArgumentException $e) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $e->getMessage()], 422);
+            }
+
+            return redirect()->route('cart.index')->withErrors(['cart' => $e->getMessage()]);
+        }
 
         if ($request->expectsJson()) {
             return response()->json(['message' => 'Item keranjang berhasil diperbarui.']);
@@ -115,12 +124,20 @@ class CartController extends Controller
             'note' => ['nullable', 'string', 'max:500'],
         ]);
 
-        $this->cartService->switchShop(
-            auth()->user(),
-            $validated['menu_id'],
-            $validated['quantity'],
-            $validated['note'] ?? null
-        );
+        try {
+            $this->cartService->switchShop(
+                auth()->user(),
+                $validated['menu_id'],
+                $validated['quantity'],
+                $validated['note'] ?? null
+            );
+        } catch (UnprocessableEntityHttpException|InvalidArgumentException $e) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $e->getMessage()], 422);
+            }
+
+            return redirect()->route('cart.index')->withErrors(['cart' => $e->getMessage()]);
+        }
 
         if ($request->expectsJson()) {
             return response()->json(['message' => 'Kedai berhasil diganti dan menu ditambahkan.']);

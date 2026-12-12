@@ -13,22 +13,33 @@ class Order extends Model
     use HasFactory;
 
     public const STATUS_PENDING_PAYMENT = 'pending_payment';
+
     public const STATUS_QUEUED = 'queued';
+
     public const STATUS_PROCESSING = 'processing';
+
     public const STATUS_READY = 'ready';
+
     public const STATUS_COMPLETED = 'completed';
+
     public const STATUS_CANCELLED = 'cancelled';
 
     public const PAYMENT_PENDING = 'pending';
+
     public const PAYMENT_PAID = 'paid';
+
     public const PAYMENT_VOIDED = 'voided';
 
     public const METHOD_QRIS = 'qris_simulation';
+
     public const METHOD_CASH = 'cash';
+
     public const PAYMENT_METHOD_QRIS = 'qris_simulation';
+
     public const PAYMENT_METHOD_CASH = 'cash';
 
     public const FULFILLMENT_PICKUP = 'pickup';
+
     public const FULFILLMENT_DINE_IN = 'dine_in';
 
     protected $fillable = [
@@ -60,6 +71,11 @@ class Order extends Model
     protected function casts(): array
     {
         return [
+            'user_id' => 'integer',
+            'coffee_shop_id' => 'integer',
+            'cart_id' => 'integer',
+            'cart_version' => 'integer',
+            'paid_by_user_id' => 'integer',
             'total_amount' => 'integer',
             'expires_at' => 'datetime',
             'paid_at' => 'datetime',
