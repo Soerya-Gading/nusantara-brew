@@ -82,6 +82,9 @@ Dua route data contoh, hanya untuk pemeriksaan tampilan, harus 404 di produksi:
 | POST | `/owner/menu/{menu}/stok` | `owner.menu.restock` | Tambah stok |
 | POST | `/owner/kategori` | `owner.categories.store` | Tambah kategori |
 | PUT | `/owner/kategori/{category}` | `owner.categories.update` | Ubah kategori |
+| PATCH | `/owner/menu/{menu}/arsip` | `owner.menu.archive` | Arsipkan/pulihkan menu (`is_active`) |
+| GET | `/owner/toko/ajukan` | `owner.shop.create` | Form pengajuan kedai untuk owner tanpa kedai |
+| POST | `/owner/toko` | `owner.shop.store` | Ajukan kedai berstatus `pending` |
 | PUT | `/owner/toko` | `owner.shop.update` | Ubah profil kedai |
 | PUT | `/owner/toko/penerimaan` | `owner.shop.acceptance` | Buka/tutup penerimaan |
 | POST | `/owner/staf` | `owner.staff.assign` | Tugaskan staf |
@@ -90,7 +93,7 @@ Dua route data contoh, hanya untuk pemeriksaan tampilan, harus 404 di produksi:
 | PATCH | `/pesanan/{order}/pembayaran` | `orders.payment` | Konfirmasi pembayaran tunai |
 | POST | `/kasir` | `pos.store` | Buat pesanan dari kasir |
 | PATCH | `/admin/toko/{coffeeShop}` | `admin.shops.status` | Aktifkan/nonaktifkan kedai |
-| POST | `/admin/pengguna` | `admin.users.store` | Buat akun owner/staf |
+| POST | `/admin/pengguna` | `admin.users.store` | Buat akun owner/staf/admin |
 | PATCH | `/admin/pengguna/{user}` | `admin.users.status` | Aktif/nonaktifkan akun |
 
 Nama route di atas adalah usulan; yang wajib dipertahankan hanya nama pada §2.1.
@@ -189,6 +192,7 @@ Sama dengan §3.5, ditambah `shop_address_snapshot`.
 | `$categories` | `id`, `name` |
 | `$menus` | `id`, `name`, `description`, `category_id`, `category_name`, `price`, `stock`, `is_available` |
 | `$query`, `$selectedCategory` | string\|null |
+| `$showArchived` | bool |
 
 ### 3.11 `owner/categories.blade.php`
 
@@ -201,7 +205,6 @@ Sama dengan §3.5, ditambah `shop_address_snapshot`.
 ### 3.13 `owner/staff.blade.php`
 
 `$staff[]`: `name`, `email`, `assigned_at` (string), `is_active`.
-`$candidates[]`: `name`, `email`.
 
 ### 3.14 `owner/reports.blade.php`
 
@@ -250,12 +253,13 @@ Sama dengan §3.9.
 |---|---|
 | Login | `email`, `password` |
 | Register | `name`, `email`, `phone`, `password`, `password_confirmation` |
-| Checkout | `fulfillment_type`, `table_label`, `customer_name`, `customer_phone`, `customer_note`, `payment_method` |
+| Checkout | `cart_version`, `fulfillment_type`, `table_label`, `customer_name`, `customer_phone`, `customer_note`, `payment_method` |
 | Tambah stok | `amount` (integer ≥ 1) |
 | Tugaskan staf | `email` (harus persis sama dengan akun ber-role `staff`) |
-| Buat akun (admin) | `name`, `email`, `role` (`owner`\|`staff`) |
+| Buat akun (admin) | `name`, `email`, `phone` (opsional), `role` (`owner`\|`staff`\|`admin`), `password` |
+| Ajukan kedai | `name`, `address`, `phone`, `opening_hours_text`, `description` |
 | Profil kedai | `name`, `address`, `opening_hours_text`, `description` |
-| POS kasir | `customer_name`, `fulfillment_type`, `payment_method`, item keranjang |
+| POS kasir | `customer_name`, `customer_phone` (opsional), `fulfillment_type`, `payment_method`, item keranjang |
 
 Semua form POST wajib memakai `@csrf` (sudah terpasang).
 

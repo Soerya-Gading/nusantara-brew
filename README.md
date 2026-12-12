@@ -75,7 +75,7 @@ Proyek mata kuliah **Pengembangan Perangkat Lunak Web / Framework** yang dibangu
 - Ringkasan kedai aktif dan pengajuan baru
 - Persetujuan, aktivasi, penonaktifan kedai
 - Manajemen akun dan status aktif
-- Pembuatan akun owner/staf (tanpa pendaftaran publik)
+- Pembuatan akun owner/staf/admin (tanpa pendaftaran publik)
 
 </td></tr>
 </table>
@@ -111,7 +111,7 @@ CSS ditulis manual di `public/assets/css` dengan variabel warna terpusat (`token
 
 ## Menjalankan di lokal
 
-Prasyarat: PHP ≥ 8.2, Composer, MySQL.
+Prasyarat: PHP ≥ 8.4.1, Composer, MySQL.
 
 ```bash
 # 1. Ambil kode
@@ -131,6 +131,9 @@ php artisan migrate --seed
 
 # 5. Jalankan
 php artisan serve
+
+# 6. Di terminal lain: pembatalan otomatis pesanan yang lewat 15 menit
+php artisan schedule:work
 ```
 
 Buka `http://127.0.0.1:8000`.
@@ -148,7 +151,7 @@ vendor/bin/phpunit
 ## Struktur proyek
 
 ```text
-app/Http/Controllers/    PageController (data contoh), ShopController
+app/Http/Controllers/    satu controller per peran; PageController untuk pratinjau dev
 resources/views/         layouts · partials · home · shops · auth · cart · checkout
                          orders · owner · staff · admin
 public/assets/css/       tokens · base · components · dashboard · tables · pos · print

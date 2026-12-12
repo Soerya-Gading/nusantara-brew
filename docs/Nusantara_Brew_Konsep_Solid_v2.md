@@ -109,7 +109,7 @@ Akun operasional tidak sekaligus menjadi akun pelanggan pada MVP. Pengujian masi
 | Melihat antrean dan detail order operasional | Tidak | Tidak | Toko sendiri | Toko penugasan | Tidak |
 | Konfirmasi tunai/perubahan status produksi | Tidak | Tidak | Toko sendiri | Toko penugasan | Tidak |
 | Ringkasan penjualan | Tidak | Tidak | Toko sendiri | Tidak | Tidak |
-| Membuat akun owner/staff dan mengaktifkan toko | Tidak | Tidak | Tidak | Tidak | Ya |
+| Membuat akun owner/staff/admin dan mengaktifkan toko | Tidak | Tidak | Tidak | Tidak | Ya |
 | Mengubah `coffee_shops.status` | Tidak | Tidak | Tidak | Tidak | Ya |
 
 Customer tetap dapat melihat detail dan status order miliknya melalui halaman pelanggan. Itu berbeda dari hak membaca antrean operasional seluruh toko.
@@ -117,7 +117,7 @@ Customer tetap dapat melihat detail dan status order miliknya melalui halaman pe
 ### 4.3 Onboarding yang dipakai
 
 1. Registrasi publik selalu menghasilkan akun `customer`; nilai role dari request diabaikan.
-2. Admin awal tersedia melalui proses setup/seed. Akun owner dan staff dibuat admin; tidak ada registrasi admin publik.
+2. Admin awal tersedia melalui proses setup/seed. Akun owner, staff, dan admin tambahan dibuat admin lewat panel; tidak ada registrasi admin publik.
 3. Owner mengajukan toko dengan status `pending`, lalu mengisi profil serta katalog.
 4. Admin memeriksa dan mengaktifkan toko. Aktivasi tidak otomatis membuka penerimaan pesanan.
 5. Owner menugaskan akun staff yang aktif dan belum terikat toko lain, lalu mengaktifkan penerimaan order.
