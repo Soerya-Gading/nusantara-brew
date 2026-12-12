@@ -10,6 +10,8 @@
     <link rel="stylesheet" href="{{ asset('assets/css/components.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/dashboard.css') }}">
     @yield('styles')
+    <link rel="stylesheet" href="{{ asset('assets/css/polish.css') }}">
+    @include('partials.head-brand')
 </head>
 <body>
 <div class="dashboard-layout">
@@ -56,6 +58,7 @@
 <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
 
 <script src="{{ asset('assets/js/dashboard.js') }}" defer></script>
+<script src="{{ asset('assets/js/ui.js') }}" defer></script>
 @yield('scripts')
 </body>
 </html>

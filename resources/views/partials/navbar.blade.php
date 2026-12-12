@@ -1,7 +1,7 @@
 <header class="site-header">
     <div class="container header-inner">
         <a href="{{ url('/') }}" class="brand" aria-label="Nusantara Brew Beranda">
-            <div class="brand-logo-icon">NB</div>
+            @include('partials.logo-mark')
             <div class="brand-text-wrap">
                 <span class="brand-name">Nusantara Brew</span>
                 <span class="brand-tagline">Satu platform untuk semua rasa lokal</span>
@@ -11,7 +11,12 @@
         <nav class="site-nav public-site-nav" aria-label="Navigasi Utama">
             <a href="{{ url('/') }}" class="nav-link {{ request()->is('/') ? 'active' : '' }}">Beranda</a>
             @auth
-                <a href="{{ route('cart.index') }}" class="nav-link {{ request()->routeIs('cart.*') ? 'active' : '' }}">Keranjang</a>
+                <a href="{{ route('cart.index') }}" class="nav-link {{ request()->routeIs('cart.*') ? 'active' : '' }}">
+                    Keranjang
+                    @if($cartCount > 0)
+                        <span class="cart-badge">{{ $cartCount }}<span class="sr-only"> porsi</span></span>
+                    @endif
+                </a>
                 <a href="{{ route('orders.history') }}" class="nav-link {{ request()->routeIs('orders.history') ? 'active' : '' }}">Riwayat</a>
                 @if(auth()->user()->isOwner())
                     <a href="{{ route('owner.dashboard') }}" class="nav-link {{ request()->routeIs('owner.*') ? 'active' : '' }}">Panel Pemilik</a>
@@ -22,7 +27,7 @@
                 @endif
                 <form method="POST" action="{{ route('logout') }}" style="display:inline;margin:0;padding:0;">
                     @csrf
-                    <button type="submit" class="nav-link" style="background:none;border:none;cursor:pointer;font:inherit;display:inline-block;">Keluar</button>
+                    <button type="submit" class="nav-link" style="background:none;border:none;cursor:pointer;font-family:inherit;display:inline-block;">Keluar</button>
                 </form>
             @else
                 <a href="{{ route('login') }}" class="nav-link {{ request()->routeIs('login') ? 'active' : '' }}">Masuk</a>

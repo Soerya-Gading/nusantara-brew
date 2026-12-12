@@ -1,7 +1,7 @@
 <footer class="site-footer">
     <div class="container footer-inner">
         <div class="brand">
-            <div class="brand-logo-icon">NB</div>
+            @include('partials.logo-mark')
             <div class="brand-text-wrap" style="text-align: left;">
                 <span class="brand-name">Nusantara Brew</span>
                 <span class="brand-tagline">Satu platform untuk semua rasa lokal</span>

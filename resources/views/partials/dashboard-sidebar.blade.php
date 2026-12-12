@@ -28,7 +28,7 @@
 <aside class="dash-sidebar" id="dash-sidebar" aria-label="Navigasi panel">
     <div class="sidebar-header">
         <a href="{{ url('/') }}" class="sidebar-brand">
-            <span class="brand-logo-icon" style="width:28px;height:28px;font-size:.85rem;">NB</span>
+            @include('partials.logo-mark', ['class' => 'logo-mark--sm'])
             <span>Nusantara Brew</span>
         </a>
         <span class="sidebar-role-badge">{{ $account->role_label }}</span>
@@ -40,6 +40,7 @@
                 <a href="{{ route($item['route']) }}"
                    class="sidebar-link {{ request()->routeIs($item['route']) ? 'active' : '' }}"
                    @if(request()->routeIs($item['route'])) aria-current="page" @endif>
+                    @include('partials.nav-icon', ['route' => $item['route']])
                     {{ $item['label'] }}
                 </a>
             @else

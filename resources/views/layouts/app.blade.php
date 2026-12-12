@@ -11,6 +11,8 @@
     <link rel="stylesheet" href="{{ asset('assets/css/components.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/customer.css') }}">
     @yield('styles')
+    <link rel="stylesheet" href="{{ asset('assets/css/polish.css') }}">
+    @include('partials.head-brand')
 </head>
 <body>
     @include('partials.navbar')
@@ -21,6 +23,7 @@
 
     @include('partials.footer')
 
+    <script src="{{ asset('assets/js/ui.js') }}" defer></script>
     @yield('scripts')
 </body>
 </html>

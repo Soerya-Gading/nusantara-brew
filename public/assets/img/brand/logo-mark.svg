@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Logo Nusantara Brew">
+  <rect width="64" height="64" rx="16" fill="#3E2B1E"/>
+  <g fill="none" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M13 18C24 19 20 45 32 46" stroke="#D9A06C"/>
+    <path d="M13 18V46M32 46V18H42.5A7 7 0 0 1 42.5 32H32M42.5 32H44.5A7 7 0 0 1 44.5 46H32" stroke="#FFFDFB"/>
+  </g>
+</svg>
