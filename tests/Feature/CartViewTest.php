@@ -2,13 +2,23 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class CartViewTest extends TestCase
 {
-    public function test_cart_empty_state_is_available_without_database(): void
+    use RefreshDatabase;
+
+    public function test_guest_is_redirected_from_cart_and_authenticated_customer_sees_empty_state(): void
     {
-        $this->get('/keranjang')->assertOk()
+        $this->get('/keranjang')->assertRedirect('/masuk');
+
+        $customer = User::factory()->create(['role' => User::ROLE_CUSTOMER]);
+
+        $this->actingAs($customer)
+            ->get('/keranjang')
+            ->assertOk()
             ->assertSee('Keranjang Anda masih kosong')
             ->assertSee(route('shops.index'), false)
             ->assertDontSee('localStorage')
