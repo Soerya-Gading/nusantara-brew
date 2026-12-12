@@ -13,14 +13,14 @@
 
 <section class="card dash-panel" style="margin-bottom:var(--space-5);">
     <h2 class="panel-title">Tugaskan staf</h2>
-    <form method="POST" action="#" onsubmit="return false;" class="inline-form">
+    <form method="POST" action="{{ route('owner.staff.assign') }}" class="inline-form">
         @csrf
         <div class="form-group" style="flex:1 1 260px;margin:0;">
             <label for="staff-email" class="form-label">Email akun staf</label>
-            <input id="staff-email" name="email" type="email" class="form-control" placeholder="nama@email.com" autocomplete="off" disabled>
+            <input id="staff-email" name="email" type="email" class="form-control" placeholder="nama@email.com" autocomplete="off" required value="{{ old('email') }}">
             <span class="form-hint">Masukkan email persis. Sistem tidak menampilkan daftar pengguna lain.</span>
         </div>
-        <button type="submit" class="btn btn-primary" disabled>Tugaskan</button>
+        <button type="submit" class="btn btn-primary">Tugaskan</button>
     </form>
 </section>
 
@@ -34,7 +34,11 @@
             </div>
             <div class="row-actions">
                 <span class="badge {{ $member->is_active ? 'badge-success' : 'badge-neutral' }}">{{ $member->is_active ? 'Aktif' : 'Nonaktif' }}</span>
-                <button type="button" class="btn btn-secondary btn-sm" disabled>Lepas</button>
+                <form method="POST" action="{{ route('owner.staff.remove', $member->id) }}" style="display:inline;">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn btn-secondary btn-sm">Lepas</button>
+                </form>
             </div>
         </div>
     @empty
