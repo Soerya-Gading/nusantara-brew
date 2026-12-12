@@ -14,7 +14,7 @@ class OwnerDashboardPreviewTest extends TestCase
     public function test_owner_dashboard_renders_metrics_queue_and_signed_in_identity(): void
     {
         $this->seed(DatabaseSeeder::class);
-        $owner = User::where('email', 'hendra@nusantarabrew.test')->firstOrFail();
+        $owner = User::where('email', 'hendra@google.com')->firstOrFail();
 
         $this->actingAs($owner)
             ->get('/owner')

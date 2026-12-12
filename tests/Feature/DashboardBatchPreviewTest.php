@@ -5,16 +5,18 @@ namespace Tests\Feature;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Support\CreatesDemoOrder;
 use Tests\TestCase;
 
 class DashboardBatchPreviewTest extends TestCase
 {
+    use CreatesDemoOrder;
     use RefreshDatabase;
 
     public function test_owner_pages_render_real_data_and_active_forms(): void
     {
         $this->seed(DatabaseSeeder::class);
-        $owner = User::where('email', 'hendra@nusantarabrew.test')->firstOrFail();
+        $owner = User::where('email', 'hendra@google.com')->firstOrFail();
 
         $this->actingAs($owner)
             ->get('/owner/kategori')
@@ -32,6 +34,9 @@ class DashboardBatchPreviewTest extends TestCase
             ->assertSee('Jl. Braga No. 42, Bandung')
             ->assertSee(route('owner.shop.update'), false)
             ->assertSee(route('owner.shop.acceptance'), false);
+
+        $staff = $this->makeStaff();
+        $staff->update(['name' => 'Andi Pratama']);
 
         $this->actingAs($owner)
             ->get('/owner/staf')
@@ -51,7 +56,8 @@ class DashboardBatchPreviewTest extends TestCase
     public function test_staff_queue_and_history_pages(): void
     {
         $this->seed(DatabaseSeeder::class);
-        $staff = User::where('email', 'andi.pratama@nusantarabrew.test')->firstOrFail();
+        $staff = $this->makeStaff();
+        $staff->update(['name' => 'Andi Pratama']);
 
         $this->actingAs($staff)
             ->get('/staf')
@@ -69,7 +75,7 @@ class DashboardBatchPreviewTest extends TestCase
     public function test_admin_pages_render_real_data_and_active_forms(): void
     {
         $this->seed(DatabaseSeeder::class);
-        $admin = User::where('email', 'admin@nusantarabrew.test')->firstOrFail();
+        $admin = User::where('email', 'putra@gmail.com')->firstOrFail();
 
         $this->actingAs($admin)
             ->get('/admin')

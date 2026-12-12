@@ -2,21 +2,22 @@
 
 namespace Tests\Feature;
 
-use App\Models\Order;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Support\CreatesDemoOrder;
 use Tests\TestCase;
 
 class OrderPreviewTest extends TestCase
 {
+    use CreatesDemoOrder;
     use RefreshDatabase;
 
     public function test_order_detail_shows_timeline_payment_notice_for_authorized_customer(): void
     {
         $this->seed(DatabaseSeeder::class);
-        $customer = User::where('email', 'budi.santoso@mail.test')->firstOrFail();
-        $order = Order::where('user_id', $customer->id)->where('status', Order::STATUS_PENDING_PAYMENT)->firstOrFail();
+        $customer = $this->makeCustomer(['name' => 'Budi Santoso']);
+        $order = $this->makeOrder($customer);
 
         $this->actingAs($customer)
             ->get('/pesanan?order_code=' . $order->order_code)
@@ -33,8 +34,8 @@ class OrderPreviewTest extends TestCase
     public function test_receipt_uses_snapshot_and_print_action(): void
     {
         $this->seed(DatabaseSeeder::class);
-        $customer = User::where('email', 'budi.santoso@mail.test')->firstOrFail();
-        $order = Order::where('user_id', $customer->id)->firstOrFail();
+        $customer = $this->makeCustomer(['name' => 'Budi Santoso']);
+        $order = $this->makeOrder($customer);
 
         $this->actingAs($customer)
             ->get('/pesanan/struk?order_code=' . $order->order_code)
@@ -50,9 +51,9 @@ class OrderPreviewTest extends TestCase
         $this->get('/pesanan')->assertRedirect('/masuk');
         $this->get('/pesanan/struk')->assertRedirect('/masuk');
 
-        $budi = User::where('email', 'budi.santoso@mail.test')->firstOrFail();
-        $siti = User::where('email', 'siti.rahma@mail.test')->firstOrFail();
-        $budiOrder = Order::where('user_id', $budi->id)->firstOrFail();
+        $budi = $this->makeCustomer(['name' => 'Budi Santoso']);
+        $siti = $this->makeCustomer(['name' => 'Siti Rahma']);
+        $budiOrder = $this->makeOrder($budi);
 
         $this->actingAs($siti)
             ->get('/pesanan?order_code=' . $budiOrder->order_code)

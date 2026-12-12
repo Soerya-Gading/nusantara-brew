@@ -9,16 +9,18 @@ use App\Models\Order;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Support\CreatesDemoOrder;
 use Tests\TestCase;
 
 class FullstackPanelAndBugfixTest extends TestCase
 {
+    use CreatesDemoOrder;
     use RefreshDatabase;
 
     public function test_expired_qris_payment_cancels_order_and_releases_stock_in_database(): void
     {
         $this->seed(DatabaseSeeder::class);
-        $customer = User::where('email', 'siti.rahma@mail.test')->firstOrFail();
+        $customer = $this->makeCustomer(['name' => 'Siti Rahma']);
         $menu = Menu::where('name', 'Cold Brew Flores')->firstOrFail();
         $initialStock = $menu->stock;
 
@@ -57,7 +59,7 @@ class FullstackPanelAndBugfixTest extends TestCase
     public function test_staff_can_create_cash_pos_order_and_deduct_stock(): void
     {
         $this->seed(DatabaseSeeder::class);
-        $staff = User::where('email', 'andi.pratama@nusantarabrew.test')->firstOrFail();
+        $staff = $this->makeStaff();
         $menu = Menu::where('name', 'Cold Brew Flores')->firstOrFail();
         $initialStock = $menu->stock;
 
@@ -85,7 +87,7 @@ class FullstackPanelAndBugfixTest extends TestCase
     public function test_admin_can_approve_shop_and_manage_users(): void
     {
         $this->seed(DatabaseSeeder::class);
-        $admin = User::where('email', 'admin@nusantarabrew.test')->firstOrFail();
+        $admin = User::where('email', 'putra@gmail.com')->firstOrFail();
         $pendingShop = CoffeeShop::where('status', 'pending')->firstOrFail();
 
         $this->actingAs($admin)
@@ -117,7 +119,7 @@ class FullstackPanelAndBugfixTest extends TestCase
     public function test_owner_can_manage_categories_menus_shop_and_staff(): void
     {
         $this->seed(DatabaseSeeder::class);
-        $owner = User::where('email', 'hendra@nusantarabrew.test')->firstOrFail();
+        $owner = User::where('email', 'hendra@google.com')->firstOrFail();
         $shop = CoffeeShop::where('owner_user_id', $owner->id)->firstOrFail();
 
         $this->actingAs($owner)
@@ -158,7 +160,11 @@ class FullstackPanelAndBugfixTest extends TestCase
 
         $this->assertFalse($shop->fresh()->is_accepting_orders);
 
-        $candidate = User::where('email', 'rudi.hartono@nusantarabrew.test')->firstOrFail();
+        $candidate = User::factory()->create([
+            'name' => 'Rudi Hartono',
+            'role' => User::ROLE_STAFF,
+            'is_active' => true,
+        ]);
         $this->actingAs($owner)
             ->post('/owner/staf', ['email' => $candidate->email])
             ->assertRedirect(route('owner.staff'));

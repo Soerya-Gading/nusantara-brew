@@ -2,19 +2,27 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
+use App\Models\Order;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Support\CreatesDemoOrder;
 use Tests\TestCase;
 
 class RemainingPagesPreviewTest extends TestCase
 {
+    use CreatesDemoOrder;
     use RefreshDatabase;
 
     public function test_customer_order_history_lists_orders_with_status(): void
     {
         $this->seed(DatabaseSeeder::class);
-        $customer = User::where('email', 'budi.santoso@mail.test')->firstOrFail();
+        $customer = $this->makeCustomer();
+        $this->makeOrder($customer, [
+            'status' => Order::STATUS_COMPLETED,
+            'payment_status' => Order::PAYMENT_PAID,
+            'paid_at' => now(),
+            'completed_at' => now(),
+        ]);
 
         $this->actingAs($customer)
             ->get('/riwayat')
@@ -26,7 +34,8 @@ class RemainingPagesPreviewTest extends TestCase
     public function test_cashier_pos_has_menu_search_and_cart_panel(): void
     {
         $this->seed(DatabaseSeeder::class);
-        $staff = User::where('email', 'andi.pratama@nusantarabrew.test')->firstOrFail();
+        $staff = $this->makeStaff();
+        $staff->update(['name' => 'Andi Pratama']);
 
         $this->actingAs($staff)
             ->get('/kasir')

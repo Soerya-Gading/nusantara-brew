@@ -750,7 +750,7 @@ class PageController extends Controller
                     'users' => max($totalUsers, 24),
                 ],
                 'pending' => $pending,
-                'account' => (object) ['name' => $user?->name ?? 'Rina Kusuma', 'role_label' => 'Admin'],
+                'account' => (object) ['name' => $user?->name ?? 'Putra', 'role_label' => 'Admin'],
                 'nav' => $this->adminNav(),
             ]);
         } catch (\Throwable) {}
@@ -760,7 +760,7 @@ class PageController extends Controller
             'pending' => collect([
                 (object) ['name' => 'Gayo & Co Coffee House', 'address' => 'Jl. Cihampelas No. 118, Bandung', 'submitted_at' => '21 Okt 2026'],
             ]),
-            'account' => (object) ['name' => 'Rina Kusuma', 'role_label' => 'Admin'],
+            'account' => (object) ['name' => 'Putra', 'role_label' => 'Admin'],
             'nav' => $this->adminNav(),
         ]);
     }
@@ -777,7 +777,7 @@ class PageController extends Controller
             if ($shops->isNotEmpty()) {
                 return view('admin.shops', [
                     'shops' => $shops,
-                    'account' => (object) ['name' => $user?->name ?? 'Rina Kusuma', 'role_label' => 'Admin'],
+                    'account' => (object) ['name' => $user?->name ?? 'Putra', 'role_label' => 'Admin'],
                     'nav' => $this->adminNav(),
                 ]);
             }
@@ -792,7 +792,7 @@ class PageController extends Controller
 
         return view('admin.shops', [
             'shops' => $shops,
-            'account' => (object) ['name' => 'Rina Kusuma', 'role_label' => 'Admin'],
+            'account' => (object) ['name' => 'Putra', 'role_label' => 'Admin'],
             'nav' => $this->adminNav(),
         ]);
     }
@@ -809,15 +809,15 @@ class PageController extends Controller
             if ($users->isNotEmpty()) {
                 return view('admin.users', [
                     'users' => $users,
-                    'account' => (object) ['name' => $user?->name ?? 'Rina Kusuma', 'role_label' => 'Admin'],
+                    'account' => (object) ['name' => $user?->name ?? 'Putra', 'role_label' => 'Admin'],
                     'nav' => $this->adminNav(),
                 ]);
             }
         } catch (\Throwable) {}
 
         $users = collect([
-            (object) ['id' => 1, 'name' => 'Hendra Wijaya', 'email' => 'hendra@nusantarabrew.test', 'role_label' => 'Pemilik', 'is_active' => true],
-            (object) ['id' => 2, 'name' => 'Maya Lestari', 'email' => 'maya@nusantarabrew.test', 'role_label' => 'Pemilik', 'is_active' => true],
+            (object) ['id' => 1, 'name' => 'Hendra Wijaya', 'email' => 'hendra@google.com', 'role_label' => 'Pemilik', 'is_active' => true],
+            (object) ['id' => 2, 'name' => 'Maya Lestari', 'email' => 'maya@google.com', 'role_label' => 'Pemilik', 'is_active' => true],
             (object) ['id' => 3, 'name' => 'Andi Pratama', 'email' => 'andi.pratama@nusantarabrew.test', 'role_label' => 'Staf', 'is_active' => true],
             (object) ['id' => 4, 'name' => 'Budi Santoso', 'email' => 'budi.santoso@mail.test', 'role_label' => 'Pelanggan', 'is_active' => true],
             (object) ['id' => 5, 'name' => 'Sari Melati', 'email' => 'sari.melati@nusantarabrew.test', 'role_label' => 'Staf', 'is_active' => false],
@@ -825,7 +825,7 @@ class PageController extends Controller
 
         return view('admin.users', [
             'users' => $users,
-            'account' => (object) ['name' => 'Rina Kusuma', 'role_label' => 'Admin'],
+            'account' => (object) ['name' => 'Putra', 'role_label' => 'Admin'],
             'nav' => $this->adminNav(),
         ]);
     }

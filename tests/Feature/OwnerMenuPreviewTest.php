@@ -14,7 +14,7 @@ class OwnerMenuPreviewTest extends TestCase
     public function test_menu_page_lists_items_with_stock_and_restock_form(): void
     {
         $this->seed(DatabaseSeeder::class);
-        $owner = User::where('email', 'hendra@nusantarabrew.test')->firstOrFail();
+        $owner = User::where('email', 'hendra@google.com')->firstOrFail();
 
         $this->actingAs($owner)
             ->get('/owner/menu?q=cold')

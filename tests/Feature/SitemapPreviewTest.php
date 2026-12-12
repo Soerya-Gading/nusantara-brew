@@ -30,7 +30,7 @@ class SitemapPreviewTest extends TestCase
         $this->get('/masuk')->assertOk();
         $this->get('/daftar')->assertOk();
 
-        $admin = User::where('email', 'admin@nusantarabrew.test')->firstOrFail();
+        $admin = User::where('email', 'putra@gmail.com')->firstOrFail();
         $this->actingAs($admin)->get('/admin/pengguna')->assertOk();
     }
 
