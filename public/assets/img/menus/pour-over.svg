@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="533" viewBox="0 0 800 533" role="img" aria-label="Ilustrasi kopi pour-over V60">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1C1310"/>
+      <stop offset="55%" stop-color="#3E281B"/>
+      <stop offset="100%" stop-color="#7B5538"/>
+    </linearGradient>
+    <linearGradient id="ceramic" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFF7EC"/>
+      <stop offset="100%" stop-color="#D8C2AA"/>
+    </linearGradient>
+    <linearGradient id="coffee" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#B9742F"/>
+      <stop offset="100%" stop-color="#4A2412"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#F0B56A" stop-opacity="0.36"/>
+      <stop offset="100%" stop-color="#F0B56A" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="800" height="533" fill="url(#bg)"/>
+  <circle cx="640" cy="100" r="240" fill="url(#glow)"/>
+  <circle cx="150" cy="450" r="190" fill="url(#glow)"/>
+
+  <!-- Meja -->
+  <ellipse cx="400" cy="492" rx="300" ry="28" fill="#170C08" opacity="0.65"/>
+
+  <!-- Server / gelas bawah -->
+  <g>
+    <path d="M292 330 h208 l-18 142 a30 30 0 0 1 -30 26 h-112 a30 30 0 0 1 -30 -26z" fill="#FFFFFF" fill-opacity="0.1" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="3"/>
+    <path d="M304 388 h184 l-15 84 a26 26 0 0 1 -26 23 h-102 a26 26 0 0 1 -26 -23z" fill="url(#coffee)"/>
+    <path d="M380 330 v52" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="5"/>
+  </g>
+
+  <!-- Dripper V60 -->
+  <path d="M300 228 h200 l-78 104 h-44z" fill="url(#ceramic)"/>
+  <ellipse cx="400" cy="228" rx="100" ry="24" fill="#FFF9F0"/>
+  <ellipse cx="400" cy="230" rx="84" ry="18" fill="#6F4E37"/>
+  <ellipse cx="400" cy="232" rx="66" ry="12" fill="#3A2418"/>
+
+  <!-- Aliran kopi -->
+  <path d="M400 336 q-4 22 0 44" stroke="#B9742F" stroke-width="6" stroke-linecap="round" fill="none"/>
+
+  <!-- Ketel gooseneck -->
+  <g transform="rotate(-8 590 240)">
+    <rect x="548" y="196" width="96" height="92" rx="24" fill="#2B2B2B"/>
+    <rect x="548" y="196" width="96" height="92" rx="24" fill="none" stroke="#F0B56A" stroke-opacity="0.4" stroke-width="3"/>
+    <path d="M548 226 q-64 -18 -96 -54 q-10 -12 4 -18 q16 -6 24 8 q22 30 68 40" fill="none" stroke="#2B2B2B" stroke-width="14" stroke-linecap="round"/>
+    <rect x="572" y="178" width="48" height="20" rx="8" fill="#3A3A3A"/>
+    <path d="M644 224 q52 6 48 48" fill="none" stroke="#2B2B2B" stroke-width="14" stroke-linecap="round"/>
+  </g>
+
+  <!-- Uap -->
+  <g fill="none" stroke="#FFF7EC" stroke-opacity="0.3" stroke-width="5" stroke-linecap="round">
+    <path d="M360 204 q-14 -22 0 -42 q14 -18 0 -34"/>
+    <path d="M404 198 q-16 -24 0 -46 q14 -20 0 -36"/>
+    <path d="M448 204 q12 -20 0 -38 q-12 -18 0 -32"/>
+  </g>
+
+  <!-- Biji -->
+  <g fill="#2A160C">
+    <ellipse cx="180" cy="436" rx="18" ry="11" transform="rotate(-20 180 436)"/>
+    <ellipse cx="218" cy="462" rx="14" ry="9" transform="rotate(16 218 462)"/>
+    <ellipse cx="610" cy="446" rx="18" ry="11" transform="rotate(24 610 446)"/>
+  </g>
+</svg>

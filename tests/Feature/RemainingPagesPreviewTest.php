@@ -46,6 +46,8 @@ class RemainingPagesPreviewTest extends TestCase
         $this->get('/toko/kopi-lembur-bandung')->assertOk()
             ->assertSee('dialog', false)
             ->assertSee('data-menu-dialog', false)
+            ->assertSee('assets/img/menus/cold-brew.svg', false)
+            ->assertSee('menu-card-img', false)
             ->assertSee('Tambah ke keranjang');
     }
 

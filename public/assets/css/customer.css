@@ -436,6 +436,16 @@
   flex: 1;
 }
 
+.cart-item-thumb {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface-muted);
+}
+
 .cart-item-title {
   font-size: var(--font-size-base);
   font-weight: var(--font-weight-semibold);

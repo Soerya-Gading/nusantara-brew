@@ -61,6 +61,39 @@
   max-width: 340px;
 }
 
+/* Foto kecil di tabel katalog menu. */
+.menu-table-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 220px;
+}
+
+.menu-table-thumb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  flex-shrink: 0;
+  background: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
+}
+
+.menu-table-thumb--empty {
+  background: linear-gradient(135deg, var(--color-primary-light), var(--color-surface-muted));
+  color: var(--color-primary);
+  font-weight: var(--font-weight-bold);
+  font-size: 1.1rem;
+  user-select: none;
+}
+
+.menu-table-text {
+  min-width: 0;
+}
+
 .restock-form {
   display: flex;
   align-items: center;

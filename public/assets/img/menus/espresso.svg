@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="533" viewBox="0 0 800 533" role="img" aria-label="Ilustrasi espresso dalam cangkir kecil">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#241811"/>
+      <stop offset="50%" stop-color="#4A2F1E"/>
+      <stop offset="100%" stop-color="#8A6040"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#F0B56A" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#F0B56A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cup" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFF8EE"/>
+      <stop offset="100%" stop-color="#DCC7AF"/>
+    </linearGradient>
+    <radialGradient id="crema" cx="50%" cy="45%" r="60%">
+      <stop offset="0%" stop-color="#E9B56F"/>
+      <stop offset="55%" stop-color="#B9742F"/>
+      <stop offset="100%" stop-color="#7A3F1D"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="800" height="533" fill="url(#bg)"/>
+  <circle cx="640" cy="110" r="240" fill="url(#glow)"/>
+  <circle cx="150" cy="440" r="190" fill="url(#glow)"/>
+
+  <g opacity="0.15" fill="none" stroke="#E8C39E" stroke-width="2">
+    <ellipse cx="626" cy="330" rx="24" ry="35" transform="rotate(-30 626 330)"/>
+    <ellipse cx="680" cy="250" rx="15" ry="23" transform="rotate(20 680 250)"/>
+    <ellipse cx="160" cy="200" rx="18" ry="27" transform="rotate(-14 160 200)"/>
+  </g>
+
+  <!-- Meja / saucer -->
+  <ellipse cx="400" cy="405" rx="230" ry="52" fill="#2A170E" opacity="0.7"/>
+  <ellipse cx="400" cy="392" rx="205" ry="42" fill="#D9C6B4" opacity="0.92"/>
+  <ellipse cx="400" cy="388" rx="160" ry="30" fill="#B79C86" opacity="0.55"/>
+
+  <!-- Cangkir -->
+  <path d="M292 262 h216 l-18 106 a82 48 0 0 1 -180 0 z" fill="url(#cup)"/>
+  <ellipse cx="400" cy="262" rx="108" ry="38" fill="#FFF8EE"/>
+  <ellipse cx="400" cy="264" rx="92" ry="29" fill="url(#crema)"/>
+  <ellipse cx="372" cy="256" rx="38" ry="11" fill="#F3CB94" opacity="0.55"/>
+
+  <!-- Handle -->
+  <path d="M502 284 q76 8 62 58 q-10 40 -62 38" fill="none" stroke="#E9D8C5" stroke-width="18" stroke-linecap="round"/>
+
+  <!-- Uap -->
+  <g fill="none" stroke="#FFF8EE" stroke-opacity="0.35" stroke-width="6" stroke-linecap="round">
+    <path d="M360 208 q-18 -26 2 -48 q18 -20 2 -42"/>
+    <path d="M404 198 q-20 -28 0 -52 q18 -22 2 -46"/>
+    <path d="M448 210 q16 -24 -1 -46 q-16 -20 1 -38"/>
+  </g>
+
+  <!-- Biji kopi -->
+  <g fill="#2A160C">
+    <ellipse cx="188" cy="420" rx="20" ry="12" transform="rotate(-22 188 420)"/>
+    <path d="M174 415 q14 6 29 -2" fill="none" stroke="#7A5233" stroke-width="2"/>
+    <ellipse cx="616" cy="400" rx="18" ry="11" transform="rotate(24 616 400)"/>
+    <path d="M602 404 q14 -5 27 2" fill="none" stroke="#7A5233" stroke-width="2"/>
+    <ellipse cx="568" cy="442" rx="15" ry="9" transform="rotate(-8 568 442)"/>
+  </g>
+</svg>

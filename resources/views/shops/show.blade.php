@@ -18,10 +18,14 @@
 
     {{-- ─── Info Header Toko ─────────────────────────────────────────────── --}}
     <div class="shop-header-card">
-        {{-- Logo placeholder teks --}}
-        <div class="shop-header-logo shop-logo-placeholder" aria-hidden="true">
-            {{ mb_strtoupper(mb_substr($shop->name, 0, 2)) }}
-        </div>
+        {{-- Logo kedai, fallback ke inisial dua huruf --}}
+        @if($shop->logo_url)
+            <img src="{{ $shop->logo_url }}" alt="Logo {{ $shop->name }}" class="shop-header-logo">
+        @else
+            <div class="shop-header-logo shop-logo-placeholder" aria-hidden="true">
+                {{ mb_strtoupper(mb_substr($shop->name, 0, 2)) }}
+            </div>
+        @endif
 
         <div class="shop-header-info">
             <div class="shop-header-top">
@@ -68,6 +72,14 @@
                     <article class="menu-card{{ ! $menu->is_available ? ' menu-card--unavailable' : '' }}"
                              id="menu-{{ $menu->id }}" role="listitem">
 
+                        <div class="menu-card-img-wrap">
+                            @if($menu->image_url ?? null)
+                                <img src="{{ $menu->image_url }}" alt="Foto {{ $menu->name }}" class="menu-card-img" loading="lazy">
+                            @else
+                                <span class="menu-card-img-fallback" aria-hidden="true">{{ mb_strtoupper(mb_substr($menu->name, 0, 1)) }}</span>
+                            @endif
+                        </div>
+
                         <div class="menu-card-body">
                             <div class="menu-card-top">
                                 <h4 class="menu-card-name">{{ $menu->name }}</h4>
@@ -94,6 +106,7 @@
                                     data-description="{{ $menu->description }}"
                                     data-price="Rp {{ number_format($menu->price, 0, ',', '.') }}"
                                     data-stock="{{ $menu->stock }}"
+                                    data-image="{{ $menu->image_url ?? '' }}"
                                     data-available="{{ $menu->is_available && $menu->stock > 0 ? '1' : '0' }}">
                                 Lihat detail
                             </button>
@@ -131,6 +144,9 @@
             <input type="hidden" name="menu_id" id="menu-dialog-id" value="">
             <input type="hidden" name="quantity" value="1">
             <button type="button" class="menu-dialog-close" id="menu-dialog-close" aria-label="Tutup detail menu">&times;</button>
+            <div class="menu-dialog-img-wrap" id="menu-dialog-img-wrap" hidden>
+                <img id="menu-dialog-img" class="menu-dialog-img" src="" alt="">
+            </div>
             <h3 id="menu-dialog-name" class="menu-dialog-name"></h3>
             <p id="menu-dialog-description" class="menu-dialog-description"></p>
             <div class="menu-dialog-meta">
@@ -262,6 +278,25 @@
     margin-bottom: var(--space-4);
 }
 
+/* ─── Foto menu & fallback ───────────────────────────────────────────────── */
+.menu-card-img-fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, var(--color-primary-light), var(--color-surface-muted));
+    color: var(--color-primary);
+    font-size: 2.5rem;
+    font-weight: var(--font-weight-bold);
+    letter-spacing: -0.03em;
+    user-select: none;
+}
+
+.menu-card--unavailable .menu-card-img {
+    filter: grayscale(1);
+}
+
 /* ─── Menu card: atas (nama + badge habis) ───────────────────────────────── */
 .menu-card-top {
     display: flex;
@@ -322,6 +357,8 @@
 /* ─── Dialog detail menu ─────────────────────────────────────────────────── */
 .menu-dialog {
     width: min(440px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
     padding: 0;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
@@ -351,6 +388,21 @@
     padding: 0;
     width: 32px;
     height: 32px;
+}
+
+.menu-dialog-img-wrap {
+    width: 100%;
+    height: 190px;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: var(--color-surface-muted);
+}
+
+.menu-dialog-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 .menu-dialog-name {

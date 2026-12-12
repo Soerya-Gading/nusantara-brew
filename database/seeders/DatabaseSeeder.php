@@ -106,6 +106,7 @@ class DatabaseSeeder extends Seeder
             'description' => 'Kedai kopi bergaya industrial di jantung Braga. Andalannya single origin Flores dan cold brew tradisional yang diseduh sejak dini hari.',
             'phone' => '022-4201234',
             'opening_hours_text' => 'Setiap hari, 07.00–22.00',
+            'logo_path' => 'assets/img/shops/kopi-lembur.svg',
             'status' => 'active',
             'is_accepting_orders' => true,
         ]);
@@ -118,6 +119,7 @@ class DatabaseSeeder extends Seeder
             'description' => 'Menyajikan biji kopi pilihan dari berbagai daerah Indonesia — Gayo, Toraja, Wamena — dengan metode seduh pour-over dan aeropress.',
             'phone' => '022-2505678',
             'opening_hours_text' => 'Setiap hari, 08.00–21.00',
+            'logo_path' => 'assets/img/shops/tanah-kopi.svg',
             'status' => 'active',
             'is_accepting_orders' => true,
         ]);
@@ -130,6 +132,7 @@ class DatabaseSeeder extends Seeder
             'description' => 'Kedai kecil dengan kursi kayu dan konsep warung. Terkenal dengan kopi susu aren dan cemilan lokal buatan dapur sendiri.',
             'phone' => '022-2039988',
             'opening_hours_text' => 'Setiap hari, 09.00–22.00',
+            'logo_path' => 'assets/img/shops/gubug-kopi.svg',
             'status' => 'inactive',
             'is_accepting_orders' => false,
         ]);
@@ -142,6 +145,7 @@ class DatabaseSeeder extends Seeder
             'description' => 'Spesialis kopi Aceh Gayo premium dengan pemanggangan biji sendiri.',
             'phone' => '022-2045566',
             'opening_hours_text' => 'Setiap hari, 08.00–22.00',
+            'logo_path' => 'assets/img/shops/gayo-co.svg',
             'status' => 'pending',
             'is_accepting_orders' => false,
         ]);
@@ -191,6 +195,7 @@ class DatabaseSeeder extends Seeder
             'description' => 'Diseduh 18 jam dari biji single origin Flores, disajikan dingin tanpa gula.',
             'price' => 35000,
             'stock' => 10,
+            'image_path' => 'assets/img/menus/cold-brew.svg',
             'is_active' => true,
             'is_available' => true,
         ]);
@@ -202,6 +207,7 @@ class DatabaseSeeder extends Seeder
             'description' => 'Double shot espresso dari blend Toraja–Aceh, body tebal dengan aftertaste dark chocolate.',
             'price' => 28000,
             'stock' => 8,
+            'image_path' => 'assets/img/menus/espresso.svg',
             'is_active' => true,
             'is_available' => true,
         ]);
@@ -213,6 +219,7 @@ class DatabaseSeeder extends Seeder
             'description' => 'Espresso dengan susu segar dan gula aren cair, tanpa pewarna atau sirup tambahan.',
             'price' => 38000,
             'stock' => 0,
+            'image_path' => 'assets/img/menus/latte-aren.svg',
             'is_active' => true,
             'is_available' => false,
         ]);
@@ -224,6 +231,7 @@ class DatabaseSeeder extends Seeder
             'description' => 'Croissant berlapis renyah dengan isian mentega pilihan, dipanggang segar setiap pagi.',
             'price' => 22000,
             'stock' => 5,
+            'image_path' => 'assets/img/menus/croissant.svg',
             'is_active' => true,
             'is_available' => true,
         ]);
@@ -235,6 +243,7 @@ class DatabaseSeeder extends Seeder
             'description' => 'Kue tradisional lapis singkong kukus, manis legit khas rumahan.',
             'price' => 15000,
             'stock' => 3,
+            'image_path' => 'assets/img/menus/kue-lapis.svg',
             'is_active' => true,
             'is_available' => true,
         ]);
@@ -263,6 +272,7 @@ class DatabaseSeeder extends Seeder
             'description' => 'Kopi Gayo Aceh diseduh pour-over V60, bright dan floral dengan nuansa jeruk lemon.',
             'price' => 40000,
             'stock' => 7,
+            'image_path' => 'assets/img/menus/pour-over.svg',
             'is_active' => true,
             'is_available' => true,
         ]);
@@ -274,6 +284,7 @@ class DatabaseSeeder extends Seeder
             'description' => 'Kopi Wamena Papua diseduh aeropress, clean cup dengan rasa buah tropis yang khas.',
             'price' => 42000,
             'stock' => 4,
+            'image_path' => 'assets/img/menus/aeropress.svg',
             'is_active' => true,
             'is_available' => true,
         ]);
@@ -285,6 +296,7 @@ class DatabaseSeeder extends Seeder
             'description' => 'Kopi tubruk gaya Toraja, earthy dan bold. Disajikan dalam cangkir tanah liat.',
             'price' => 25000,
             'stock' => 6,
+            'image_path' => 'assets/img/menus/espresso.svg',
             'is_active' => true,
             'is_available' => true,
         ]);
@@ -296,6 +308,7 @@ class DatabaseSeeder extends Seeder
             'description' => 'Pisang kepok goreng berbalut remah rempah kayu manis dan cengkih.',
             'price' => 18000,
             'stock' => 0,
+            'image_path' => 'assets/img/menus/snack-nusantara.svg',
             'is_active' => true,
             'is_available' => false,
         ]);
@@ -307,6 +320,7 @@ class DatabaseSeeder extends Seeder
             'description' => 'Martabak terang bulan mini isi cokelat dan kacang, porsi camilan.',
             'price' => 20000,
             'stock' => 9,
+            'image_path' => 'assets/img/menus/snack-nusantara.svg',
             'is_active' => true,
             'is_available' => true,
         ]);

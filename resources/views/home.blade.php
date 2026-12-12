@@ -62,9 +62,13 @@
             @endif
 
             <article class="store-card" id="store-{{ $shop->id }}" role="listitem">
-                {{-- Placeholder: inisial dua huruf nama toko --}}
-                <div class="store-card-img-wrap store-card-placeholder" aria-hidden="true">
-                    <div class="store-placeholder-icon">{{ mb_strtoupper(mb_substr($shop->name, 0, 2)) }}</div>
+                {{-- Logo kedai, fallback ke inisial dua huruf nama toko --}}
+                <div class="store-card-img-wrap{{ $shop->logo_url ? '' : ' store-card-placeholder' }}">
+                    @if($shop->logo_url)
+                        <img src="{{ $shop->logo_url }}" alt="Logo {{ $shop->name }}" class="store-card-img" loading="lazy">
+                    @else
+                        <div class="store-placeholder-icon" aria-hidden="true">{{ mb_strtoupper(mb_substr($shop->name, 0, 2)) }}</div>
+                    @endif
                     <div class="store-card-badge">
                         @if($shop->is_accepting_orders)
                             <span class="badge badge-success">

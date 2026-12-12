@@ -22,8 +22,11 @@ class SitemapPreviewTest extends TestCase
             ->assertSee('/admin/pengguna')
             ->assertSee('/toko/kopi-lembur-bandung');
 
-        $this->get('/')->assertOk();
-        $this->get('/toko/kopi-lembur-bandung')->assertOk();
+        $this->get('/')->assertOk()
+            ->assertSee('assets/img/shops/kopi-lembur.svg', false)
+            ->assertSee('store-card-img', false);
+        $this->get('/toko/kopi-lembur-bandung')->assertOk()
+            ->assertSee('assets/img/shops/kopi-lembur.svg', false);
         $this->get('/masuk')->assertOk();
         $this->get('/daftar')->assertOk();
 

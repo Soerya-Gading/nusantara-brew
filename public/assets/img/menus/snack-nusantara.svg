@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="533" viewBox="0 0 800 533" role="img" aria-label="Ilustrasi camilan nusantara pisang goreng dan martabak">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4B2A14"/>
+      <stop offset="55%" stop-color="#8A5426"/>
+      <stop offset="100%" stop-color="#D19A54"/>
+    </linearGradient>
+    <linearGradient id="plate" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFF9F0"/>
+      <stop offset="100%" stop-color="#DCCBB8"/>
+    </linearGradient>
+    <linearGradient id="fried" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F6CF80"/>
+      <stop offset="100%" stop-color="#B56E25"/>
+    </linearGradient>
+    <linearGradient id="choco" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5C3219"/>
+      <stop offset="100%" stop-color="#2A1509"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFE0AE" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#FFE0AE" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="800" height="533" fill="url(#bg)"/>
+  <circle cx="650" cy="100" r="240" fill="url(#glow)"/>
+  <circle cx="140" cy="450" r="190" fill="url(#glow)"/>
+
+  <ellipse cx="400" cy="456" rx="270" ry="42" fill="#2A1509" opacity="0.55"/>
+  <ellipse cx="400" cy="430" rx="235" ry="60" fill="url(#plate)"/>
+  <ellipse cx="400" cy="426" rx="190" ry="46" fill="#E7DED2"/>
+
+  <!-- Pisang goreng -->
+  <g>
+    <ellipse cx="292" cy="402" rx="82" ry="44" transform="rotate(-14 292 402)" fill="url(#fried)"/>
+    <ellipse cx="238" cy="382" rx="58" ry="32" transform="rotate(-28 238 382)" fill="#F0BA61"/>
+    <ellipse cx="330" cy="374" rx="54" ry="30" transform="rotate(12 330 374)" fill="#E6A84F"/>
+    <g fill="none" stroke="#A9631F" stroke-opacity="0.5" stroke-width="3">
+      <path d="M196 392 q58 24 122 6"/>
+      <path d="M214 408 q48 16 100 2"/>
+    </g>
+  </g>
+
+  <!-- Martabak mini -->
+  <g>
+    <path d="M472 372 q58 -26 116 0 l-10 62 q-48 18 -96 0z" fill="#C98A46"/>
+    <path d="M472 372 q58 -26 116 0 q-58 22 -116 0z" fill="url(#choco)"/>
+    <path d="M480 388 q52 -16 100 0" fill="none" stroke="#3A1B0C" stroke-width="5" stroke-linecap="round"/>
+    <g fill="#EAD7B8">
+      <circle cx="504" cy="378" r="4"/>
+      <circle cx="532" cy="370" r="4"/>
+      <circle cx="562" cy="378" r="4"/>
+    </g>
+    <path d="M476 420 q54 20 108 0" fill="none" stroke="#A9631F" stroke-width="5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Daun & remah -->
+  <path d="M560 440 q52 -34 98 -8 q-48 26 -98 8z" fill="#3E6B3A" opacity="0.8"/>
+  <g fill="#A9631F" opacity="0.7">
+    <circle cx="210" cy="452" r="5"/>
+    <circle cx="628" cy="444" r="4"/>
+    <circle cx="586" cy="462" r="3"/>
+  </g>
+</svg>

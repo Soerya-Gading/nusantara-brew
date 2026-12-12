@@ -13,8 +13,18 @@
     <button type="button" class="btn btn-primary" onclick="document.getElementById('add-menu-dialog').showModal()">Tambah menu</button>
 </header>
 
+@if($errors->any())
+    <div class="alert alert-danger" style="margin-bottom:var(--space-4);">
+        <ul style="margin:0;padding-left:1.1rem;">
+            @foreach($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
+
 <dialog id="add-menu-dialog" style="padding:var(--space-4);border-radius:var(--radius-md);border:1px solid var(--color-border);max-width:500px;width:100%;">
-    <form method="POST" action="{{ route('owner.menu.store') }}">
+    <form method="POST" action="{{ route('owner.menu.store') }}" enctype="multipart/form-data">
         @csrf
         <h3 style="margin-top:0;">Tambah Menu Baru</h3>
         <div class="form-group">
@@ -41,6 +51,11 @@
             <label class="form-label" for="menu-desc">Deskripsi</label>
             <textarea class="form-control" id="menu-desc" name="description" rows="2" placeholder="Deskripsi menu..."></textarea>
         </div>
+        <div class="form-group">
+            <label class="form-label" for="menu-image">Foto Menu <span class="text-muted text-xs">(opsional, JPEG/PNG/WebP maks 2 MB)</span></label>
+            <input class="form-control" id="menu-image" name="image" type="file" accept="image/jpeg,image/png,image/webp">
+            @error('image')<p class="form-error">{{ $message }}</p>@enderror
+        </div>
         <div style="display:flex;gap:var(--space-2);justify-content:flex-end;margin-top:var(--space-3);">
             <button type="button" class="btn btn-secondary" onclick="document.getElementById('add-menu-dialog').close()">Batal</button>
             <button type="submit" class="btn btn-primary">Simpan Menu</button>
@@ -49,7 +64,7 @@
 </dialog>
 
 <dialog id="edit-menu-dialog" style="padding:var(--space-4);border-radius:var(--radius-md);border:1px solid var(--color-border);max-width:500px;width:100%;">
-    <form method="POST" id="edit-menu-form" action="#">
+    <form method="POST" id="edit-menu-form" action="#" enctype="multipart/form-data">
         @csrf
         @method('PUT')
         <h3 style="margin-top:0;">Ubah Menu</h3>
@@ -72,6 +87,15 @@
         <div class="form-group">
             <label class="form-label" for="edit-menu-desc">Deskripsi</label>
             <textarea class="form-control" id="edit-menu-desc" name="description" rows="2"></textarea>
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="edit-menu-image">Ganti Foto <span class="text-muted text-xs">(opsional, JPEG/PNG/WebP maks 2 MB)</span></label>
+            <input class="form-control" id="edit-menu-image" name="image" type="file" accept="image/jpeg,image/png,image/webp">
+            <label style="display:flex;align-items:center;gap:var(--space-2);margin-top:var(--space-2);font-size:var(--font-size-sm);">
+                <input type="checkbox" id="edit-menu-remove-image" name="remove_image" value="1">
+                Hapus foto saat ini
+            </label>
+            @error('image')<p class="form-error">{{ $message }}</p>@enderror
         </div>
         <div class="form-group">
             <label class="form-label" for="edit-menu-available">Ketersediaan</label>
@@ -117,8 +141,17 @@
             @forelse($menus as $menu)
                 <tr>
                     <td>
-                        <strong>{{ $menu->name }}</strong>
-                        <span class="table-sub">{{ \Illuminate\Support\Str::limit($menu->description, 70) }}</span>
+                        <div class="menu-table-cell">
+                            @if($menu->image_url)
+                                <img src="{{ $menu->image_url }}" alt="Foto {{ $menu->name }}" class="menu-table-thumb" loading="lazy">
+                            @else
+                                <span class="menu-table-thumb menu-table-thumb--empty" aria-hidden="true">{{ mb_strtoupper(mb_substr($menu->name, 0, 1)) }}</span>
+                            @endif
+                            <div class="menu-table-text">
+                                <strong>{{ $menu->name }}</strong>
+                                <span class="table-sub">{{ \Illuminate\Support\Str::limit($menu->description, 70) }}</span>
+                            </div>
+                        </div>
                     </td>
                     <td>{{ $menu->category_name }}</td>
                     <td>Rp {{ number_format($menu->price, 0, ',', '.') }}</td>
@@ -171,6 +204,8 @@ function openEditMenu(id, name, categoryId, price, description, isAvailable) {
     document.getElementById('edit-menu-price').value = price;
     document.getElementById('edit-menu-desc').value = description;
     document.getElementById('edit-menu-available').value = String(isAvailable);
+    document.getElementById('edit-menu-image').value = '';
+    document.getElementById('edit-menu-remove-image').checked = false;
     document.getElementById('edit-menu-dialog').showModal();
 }
 </script>

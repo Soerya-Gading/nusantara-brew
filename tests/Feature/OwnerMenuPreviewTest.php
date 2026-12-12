@@ -23,6 +23,8 @@ class OwnerMenuPreviewTest extends TestCase
             ->assertSee('Cold Brew Flores')
             ->assertSee('Tambah stok')
             ->assertSee('min="1"', false)
+            ->assertSee('assets/img/menus/cold-brew.svg', false)
+            ->assertSee('menu-table-thumb', false)
             ->assertDontSee('localStorage');
     }
 

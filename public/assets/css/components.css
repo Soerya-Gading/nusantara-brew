@@ -417,6 +417,12 @@
 /* ==========================================================================
    7. Dialog Modal (Accessible)
    ========================================================================== */
+/* Reset `* { margin: 0 }` menghapus margin auto bawaan browser pada dialog,
+   sehingga dialog menempel di kiri atas. Kembalikan perilaku tengah. */
+dialog {
+  margin: auto;
+}
+
 dialog.modal {
   margin: auto;
   border: 1px solid var(--color-border);

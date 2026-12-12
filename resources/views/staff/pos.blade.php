@@ -24,13 +24,22 @@
                 <div class="pos-menu-grid">
                     @foreach($category->menus as $menu)
                         <button type="button" class="pos-menu-card" data-pos-item data-id="{{ $menu->id ?? '' }}" data-name="{{ $menu->name }}" data-price="{{ $menu->price }}" data-stock="{{ $menu->stock }}" @if($menu->stock === 0 || (isset($menu->is_available) && !$menu->is_available)) data-sold-out="1" @endif>
-                            <span class="pos-menu-name">{{ $menu->name }}</span>
-                            <span class="pos-menu-price">Rp {{ number_format($menu->price, 0, ',', '.') }}</span>
-                            @if($menu->stock === 0)
-                                <span class="badge badge-danger">Habis</span>
-                            @else
-                                <span class="pos-menu-stock">Stok {{ $menu->stock }}</span>
-                            @endif
+                            <span class="pos-menu-thumb">
+                                @if($menu->image_url ?? null)
+                                    <img src="{{ $menu->image_url }}" alt="" class="pos-menu-thumb-img" loading="lazy">
+                                @else
+                                    <span class="pos-menu-thumb-fallback" aria-hidden="true">{{ mb_strtoupper(mb_substr($menu->name, 0, 1)) }}</span>
+                                @endif
+                            </span>
+                            <span class="pos-menu-info">
+                                <span class="pos-menu-name">{{ $menu->name }}</span>
+                                <span class="pos-menu-price">Rp {{ number_format($menu->price, 0, ',', '.') }}</span>
+                                @if($menu->stock === 0)
+                                    <span class="badge badge-danger">Habis</span>
+                                @else
+                                    <span class="pos-menu-stock">Stok {{ $menu->stock }}</span>
+                                @endif
+                            </span>
                         </button>
                     @endforeach
                 </div>

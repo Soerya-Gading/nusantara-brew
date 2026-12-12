@@ -42,10 +42,10 @@
 .pos-menu-card {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
+  align-items: stretch;
+  gap: 0;
   text-align: left;
-  padding: var(--space-3);
+  padding: 0;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
@@ -53,7 +53,44 @@
   color: inherit;
   cursor: pointer;
   min-height: 92px;
+  overflow: hidden;
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.pos-menu-thumb {
+  display: block;
+  width: 100%;
+  height: 104px;
+  background: var(--color-surface-muted);
+  overflow: hidden;
+}
+
+.pos-menu-thumb-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pos-menu-thumb-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, var(--color-primary-light), var(--color-surface-muted));
+  color: var(--color-primary);
+  font-size: 1.6rem;
+  font-weight: var(--font-weight-bold);
+  user-select: none;
+}
+
+.pos-menu-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: var(--space-3);
 }
 
 .pos-menu-card:hover {

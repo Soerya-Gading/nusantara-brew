@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="533" viewBox="0 0 800 533" role="img" aria-label="Ilustrasi AeroPress dan kopi hitam">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1A1210"/>
+      <stop offset="55%" stop-color="#38251C"/>
+      <stop offset="100%" stop-color="#6C4A34"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#4E4E52"/>
+      <stop offset="45%" stop-color="#2B2B30"/>
+      <stop offset="100%" stop-color="#141417"/>
+    </linearGradient>
+    <linearGradient id="coffee" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#B9742F"/>
+      <stop offset="100%" stop-color="#3A1B0C"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#E8A860" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#E8A860" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="800" height="533" fill="url(#bg)"/>
+  <circle cx="650" cy="110" r="240" fill="url(#glow)"/>
+  <circle cx="140" cy="440" r="190" fill="url(#glow)"/>
+
+  <ellipse cx="400" cy="486" rx="280" ry="28" fill="#170C08" opacity="0.65"/>
+
+  <!-- Cangkir kopi -->
+  <g>
+    <ellipse cx="560" cy="438" rx="112" ry="26" fill="#DCCBB8" opacity="0.85"/>
+    <path d="M472 350 h176 l-18 62 a62 34 0 0 1 -140 0z" fill="#FFF9F0"/>
+    <ellipse cx="560" cy="350" rx="88" ry="26" fill="#FFF9F0"/>
+    <ellipse cx="560" cy="352" rx="72" ry="19" fill="url(#coffee)"/>
+    <ellipse cx="536" cy="346" rx="28" ry="8" fill="#D89A5D" opacity="0.6"/>
+  </g>
+
+  <!-- AeroPress -->
+  <g transform="rotate(-3 360 280)">
+    <rect x="300" y="140" width="120" height="56" rx="20" fill="#D9772E"/>
+    <rect x="312" y="190" width="96" height="170" rx="14" fill="url(#body)"/>
+    <rect x="322" y="200" width="76" height="18" rx="6" fill="#5A5A60" opacity="0.7"/>
+    <rect x="322" y="236" width="76" height="8" rx="4" fill="#7C7C84" opacity="0.5"/>
+    <rect x="322" y="264" width="76" height="8" rx="4" fill="#7C7C84" opacity="0.5"/>
+    <path d="M330 360 h60 l-10 66 h-40z" fill="#2B2B30"/>
+    <rect x="338" y="424" width="44" height="24" rx="6" fill="#141417"/>
+    <rect x="322" y="110" width="76" height="34" rx="12" fill="#3A3A40"/>
+    <circle cx="360" cy="127" r="10" fill="#D9772E"/>
+  </g>
+
+  <!-- Biji kopi -->
+  <g fill="#2A160C">
+    <ellipse cx="196" cy="426" rx="20" ry="12" transform="rotate(-22 196 426)"/>
+    <path d="M182 421 q14 6 29 -2" fill="none" stroke="#7A5233" stroke-width="2"/>
+    <ellipse cx="238" cy="458" rx="15" ry="9" transform="rotate(16 238 458)"/>
+    <ellipse cx="660" cy="440" rx="18" ry="11" transform="rotate(28 660 440)"/>
+    <ellipse cx="700" cy="470" rx="13" ry="8" transform="rotate(-12 700 470)"/>
+  </g>
+</svg>

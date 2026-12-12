@@ -13,6 +13,7 @@ use App\Services\PaymentService;
 use App\Services\StockService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class OwnerController extends Controller
 {
@@ -32,6 +33,17 @@ class OwnerController extends Controller
         }
 
         return $shop;
+    }
+
+    /**
+     * Hapus foto menu lama dari disk public. Path ilustrasi demo
+     * (assets/...) tidak pernah dihapus karena bukan hasil upload.
+     */
+    private function deleteStoredMenuImage(?string $path): void
+    {
+        if ($path && ! str_starts_with($path, 'assets/')) {
+            Storage::disk('public')->delete($path);
+        }
     }
 
     public function dashboard()
@@ -218,9 +230,14 @@ class OwnerController extends Controller
             'description' => ['nullable', 'string'],
             'price' => ['required', 'integer', 'min:1'],
             'stock' => ['required', 'integer', 'min:0'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
         $category = Category::where('coffee_shop_id', $shop->id)->findOrFail($validated['category_id']);
+
+        $imagePath = $request->hasFile('image')
+            ? $request->file('image')->store('menus', 'public')
+            : null;
 
         Menu::create([
             'coffee_shop_id' => $shop->id,
@@ -229,6 +246,7 @@ class OwnerController extends Controller
             'description' => $validated['description'] ?? null,
             'price' => $validated['price'],
             'stock' => $validated['stock'],
+            'image_path' => $imagePath,
             'is_active' => true,
             'is_available' => $validated['stock'] > 0,
         ]);
@@ -249,15 +267,28 @@ class OwnerController extends Controller
             'description' => ['nullable', 'string'],
             'price' => ['required', 'integer', 'min:1'],
             'is_available' => ['nullable', 'boolean'],
+            'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'remove_image' => ['nullable', 'boolean'],
         ]);
 
         $category = Category::where('coffee_shop_id', $shop->id)->findOrFail($validated['category_id']);
+
+        $imagePath = $menu->image_path;
+
+        if ($request->hasFile('image')) {
+            $this->deleteStoredMenuImage($menu->image_path);
+            $imagePath = $request->file('image')->store('menus', 'public');
+        } elseif ($request->boolean('remove_image')) {
+            $this->deleteStoredMenuImage($menu->image_path);
+            $imagePath = null;
+        }
 
         $menu->update([
             'category_id' => $category->id,
             'name' => $validated['name'],
             'description' => $validated['description'] ?? null,
             'price' => $validated['price'],
+            'image_path' => $imagePath,
             'is_available' => $request->has('is_available') ? (bool) $request->is_available : $menu->is_available,
         ]);
 

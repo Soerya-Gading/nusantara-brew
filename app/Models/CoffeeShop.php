@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Storage;
 
 class CoffeeShop extends Model
 {
@@ -75,6 +76,25 @@ class CoffeeShop extends Model
         return Attribute::make(
             get: fn () => $this->owner?->name ?? '-'
         );
+    }
+
+    /**
+     * URL logo/foto kedai. Mendukung hasil upload (disk public) dan
+     * ilustrasi demo yang ikut tersimpan di folder public/assets.
+     */
+    protected function logoUrl(): Attribute
+    {
+        return Attribute::get(function () {
+            if (blank($this->logo_path)) {
+                return null;
+            }
+
+            if (str_starts_with($this->logo_path, 'assets/')) {
+                return asset($this->logo_path);
+            }
+
+            return Storage::disk('public')->url($this->logo_path);
+        });
     }
 
     protected function submittedAt(): Attribute

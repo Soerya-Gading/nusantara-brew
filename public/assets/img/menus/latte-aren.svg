@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="533" viewBox="0 0 800 533" role="img" aria-label="Ilustrasi es kopi susu gula aren">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3B2416"/>
+      <stop offset="55%" stop-color="#7A4E2F"/>
+      <stop offset="100%" stop-color="#C68B59"/>
+    </linearGradient>
+    <linearGradient id="coffee" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4A2412"/>
+      <stop offset="100%" stop-color="#2A1309"/>
+    </linearGradient>
+    <linearGradient id="milk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F7E9D7"/>
+      <stop offset="100%" stop-color="#E3C7A5"/>
+    </linearGradient>
+    <linearGradient id="sugar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#C98A46"/>
+      <stop offset="100%" stop-color="#8E5524"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFD9A0" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#FFD9A0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="800" height="533" fill="url(#bg)"/>
+  <circle cx="650" cy="110" r="240" fill="url(#glow)"/>
+  <circle cx="130" cy="450" r="190" fill="url(#glow)"/>
+
+  <g opacity="0.16" fill="none" stroke="#FFF2DD" stroke-width="2">
+    <ellipse cx="640" cy="320" rx="23" ry="34" transform="rotate(-26 640 320)"/>
+    <ellipse cx="690" cy="240" rx="15" ry="22" transform="rotate(18 690 240)"/>
+    <ellipse cx="145" cy="190" rx="17" ry="25" transform="rotate(-12 145 190)"/>
+  </g>
+
+  <ellipse cx="400" cy="488" rx="240" ry="26" fill="#2A1509" opacity="0.55"/>
+
+  <!-- Gelas -->
+  <g>
+    <path d="M312 132 h176 l-13 326 a22 22 0 0 1 -22 21 h-106 a22 22 0 0 1 -22 -21 z" fill="#FFFFFF" fill-opacity="0.12" stroke="#FFFFFF" stroke-opacity="0.4" stroke-width="3"/>
+    <path d="M320 258 h160 l-12 196 a20 20 0 0 1 -20 19 h-96 a20 20 0 0 1 -20 -19 z" fill="url(#milk)"/>
+    <path d="M320 258 h160 l-4 62 h-152 z" fill="url(#coffee)" opacity="0.95"/>
+    <path d="M322 320 h156 l-10 134 a20 20 0 0 1 -20 19 h-96 a20 20 0 0 1 -20 -19 z" fill="url(#coffee)" opacity="0.35"/>
+    <path d="M332 300 h136 l-9 154 a20 20 0 0 1 -20 19 h-96 a20 20 0 0 1 -20 -19 z" fill="url(#sugar)" opacity="0.55"/>
+
+    <!-- Es -->
+    <g fill="#FFFFFF" fill-opacity="0.4" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="2">
+      <rect x="342" y="182" width="54" height="54" rx="9" transform="rotate(-12 369 209)"/>
+      <rect x="408" y="220" width="50" height="50" rx="9" transform="rotate(14 433 245)"/>
+    </g>
+
+    <!-- Sedotan -->
+    <rect x="438" y="86" width="15" height="250" rx="7" fill="#F2D5AE" transform="rotate(10 445 211)"/>
+  </g>
+
+  <!-- Gula aren -->
+  <g fill="#8E5524" opacity="0.85">
+    <rect x="205" y="430" width="26" height="26" rx="5" transform="rotate(-12 218 443)"/>
+    <rect x="244" y="448" width="22" height="22" rx="4" transform="rotate(10 255 459)"/>
+    <rect x="566" y="438" width="24" height="24" rx="5" transform="rotate(18 578 450)"/>
+  </g>
+</svg>

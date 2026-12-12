@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="420" viewBox="0 0 800 420" role="img" aria-label="Logo Tanah Kopi Nusantara">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#16281F"/>
+      <stop offset="55%" stop-color="#24402F"/>
+      <stop offset="100%" stop-color="#3E6247"/>
+    </linearGradient>
+    <linearGradient id="cream" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#F7EEDC"/>
+      <stop offset="100%" stop-color="#DCC9A6"/>
+    </linearGradient>
+    <linearGradient id="grain" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#C68B59"/>
+      <stop offset="100%" stop-color="#5C3A22"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#DDEBC8" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#DDEBC8" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="800" height="420" fill="url(#bg)"/>
+  <circle cx="640" cy="80" r="220" fill="url(#glow)"/>
+  <circle cx="140" cy="360" r="200" fill="url(#glow)"/>
+
+  <!-- Daun dan biji -->
+  <g opacity="0.18" fill="none" stroke="#F7EEDC" stroke-width="2">
+    <path d="M636 210 q46 -34 96 -14 q-44 34 -96 14z"/>
+    <path d="M112 132 q-42 -28 -88 -8 q40 30 88 8z"/>
+  </g>
+
+  <!-- Dripper pour-over -->
+  <g>
+    <path d="M340 78 h120 l-47 72 h-26z" fill="url(#cream)"/>
+    <ellipse cx="400" cy="78" rx="60" ry="12" fill="#FFF9F0"/>
+    <ellipse cx="400" cy="80" rx="46" ry="8" fill="url(#grain)"/>
+    <path d="M400 152 q-3 18 0 34" stroke="#C68B59" stroke-width="5" stroke-linecap="round"/>
+    <path d="M356 186 h88 l-9 34 a34 15 0 0 1 -70 0z" fill="#F7EEDC" fill-opacity="0.16" stroke="#F7EEDC" stroke-opacity="0.6" stroke-width="3"/>
+    <path d="M366 202 h68 l-7 22 a26 12 0 0 1 -54 0z" fill="url(#grain)"/>
+  </g>
+
+  <text x="400" y="298" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="38" font-weight="700" letter-spacing="3" fill="#F7EEDC">TANAH KOPI</text>
+  <text x="400" y="318" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="13" letter-spacing="8" fill="#C6D9AE">NUSANTARA</text>
+</svg>

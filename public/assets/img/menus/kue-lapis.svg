@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="533" viewBox="0 0 800 533" role="img" aria-label="Ilustrasi kue lapis singkong">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#233223"/>
+      <stop offset="55%" stop-color="#4C6146"/>
+      <stop offset="100%" stop-color="#8FA37C"/>
+    </linearGradient>
+    <linearGradient id="plate" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFF9F0"/>
+      <stop offset="100%" stop-color="#DCCBB8"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#3E6B3A"/>
+      <stop offset="100%" stop-color="#21401F"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#DCEBC8" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#DCEBC8" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="layers" width="10" height="34" patternUnits="userSpaceOnUse">
+      <rect width="10" height="17" fill="#F4EAD3"/>
+      <rect y="17" width="10" height="17" fill="#8FA86C"/>
+    </pattern>
+  </defs>
+
+  <rect width="800" height="533" fill="url(#bg)"/>
+  <circle cx="650" cy="100" r="240" fill="url(#glow)"/>
+  <circle cx="140" cy="450" r="190" fill="url(#glow)"/>
+
+  <!-- Daun & piring -->
+  <ellipse cx="400" cy="452" rx="255" ry="40" fill="#1A2418" opacity="0.55"/>
+  <path d="M162 420 q238 -92 476 0 q-238 86 -476 0z" fill="url(#leaf)"/>
+  <ellipse cx="400" cy="414" rx="225" ry="56" fill="url(#plate)"/>
+  <ellipse cx="400" cy="410" rx="180" ry="42" fill="#E7DED2"/>
+
+  <!-- Potongan kue lapis -->
+  <g>
+    <path d="M258 392 l112 -150 q24 -14 46 0 l112 150 q-24 30 -135 30 q-111 0 -135 -30z" fill="url(#layers)" stroke="#6F7F54" stroke-width="3"/>
+    <path d="M258 392 q24 30 135 30 q111 0 135 -30" fill="none" stroke="#5E6E45" stroke-width="4"/>
+    <path d="M302 336 l56 -74 q18 -10 36 0 l56 74" fill="none" stroke="#FFFFFF" stroke-opacity="0.4" stroke-width="5"/>
+  </g>
+
+  <!-- Potongan kedua -->
+  <g transform="translate(236 26) rotate(-14 300 380)">
+    <path d="M204 390 l86 -112 q18 -11 36 0 l86 112 q-20 24 -104 24 q-84 0 -104 -24z" fill="url(#layers)" stroke="#6F7F54" stroke-width="3" opacity="0.95"/>
+  </g>
+
+  <!-- Taburan kelapa -->
+  <g fill="#FFF8EA" opacity="0.8">
+    <circle cx="332" cy="402" r="4"/>
+    <circle cx="448" cy="398" r="4"/>
+    <circle cx="392" cy="420" r="3"/>
+    <circle cx="500" cy="404" r="3"/>
+  </g>
+</svg>

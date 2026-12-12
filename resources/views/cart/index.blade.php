@@ -33,6 +33,10 @@
                 <p class="text-muted">Satu keranjang untuk satu kedai.</p>
                 @foreach($cart->items as $item)
                     <article class="cart-item">
+                        @php($cartImage = data_get($item, 'menu.image_url') ?? data_get($item, 'image_url'))
+                        @if($cartImage)
+                            <img src="{{ $cartImage }}" alt="Foto {{ $item->name }}" class="cart-item-thumb" loading="lazy">
+                        @endif
                         <div class="cart-item-info">
                             <h3 class="cart-item-title">{{ $item->name }}</h3>
                             <p class="cart-item-price">Rp {{ number_format($item->unit_price, 0, ',', '.') }} / porsi</p>

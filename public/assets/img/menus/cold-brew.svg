@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="533" viewBox="0 0 800 533" role="img" aria-label="Ilustrasi cold brew kopi dingin">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1E1410"/>
+      <stop offset="55%" stop-color="#3A2418"/>
+      <stop offset="100%" stop-color="#6F4E37"/>
+    </linearGradient>
+    <linearGradient id="coffee" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#B06B33"/>
+      <stop offset="45%" stop-color="#7A3F1D"/>
+      <stop offset="100%" stop-color="#3B1B0C"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.32"/>
+      <stop offset="18%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+      <stop offset="82%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.28"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#E8A860" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#E8A860" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="800" height="533" fill="url(#bg)"/>
+  <circle cx="660" cy="90" r="230" fill="url(#glow)"/>
+  <circle cx="120" cy="470" r="180" fill="url(#glow)"/>
+
+  <g opacity="0.16" fill="none" stroke="#E8C39E" stroke-width="2">
+    <ellipse cx="655" cy="300" rx="22" ry="32" transform="rotate(-28 655 300)"/>
+    <ellipse cx="705" cy="225" rx="14" ry="21" transform="rotate(18 705 225)"/>
+    <ellipse cx="140" cy="150" rx="16" ry="24" transform="rotate(-12 140 150)"/>
+  </g>
+
+  <!-- Meja -->
+  <ellipse cx="400" cy="486" rx="250" ry="28" fill="#1A0F0A" opacity="0.65"/>
+
+  <!-- Gelas tinggi -->
+  <g>
+    <path d="M310 150 h180 l-14 300 a24 24 0 0 1 -24 22 h-104 a24 24 0 0 1 -24 -22 z" fill="#FFFFFF" fill-opacity="0.08" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="3"/>
+    <path d="M320 258 h160 l-11 192 a22 22 0 0 1 -22 20 h-94 a22 22 0 0 1 -22 -20 z" fill="url(#coffee)"/>
+    <path d="M310 150 h180 l-4 362 a24 24 0 0 1 -24 22 h-124 a24 24 0 0 1 -24 -22 z" fill="url(#glass)"/>
+
+    <!-- Es batu -->
+    <g fill="#FFFFFF" fill-opacity="0.34" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="2">
+      <rect x="342" y="196" width="58" height="58" rx="10" transform="rotate(-12 371 225)"/>
+      <rect x="412" y="238" width="52" height="52" rx="10" transform="rotate(14 438 264)"/>
+      <rect x="368" y="300" width="48" height="48" rx="9" transform="rotate(-8 392 324)"/>
+    </g>
+
+    <!-- Sedotan -->
+    <rect x="432" y="104" width="16" height="250" rx="8" fill="#C68B59" transform="rotate(9 440 229)"/>
+    <rect x="432" y="104" width="16" height="34" rx="8" fill="#E8C39E" transform="rotate(9 440 121)"/>
+
+    <!-- Pantulan -->
+    <path d="M336 180 l10 276" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="7" stroke-linecap="round"/>
+  </g>
+
+  <!-- Biji kopi -->
+  <g fill="#2A160C">
+    <ellipse cx="232" cy="446" rx="18" ry="11" transform="rotate(-24 232 446)"/>
+    <path d="M219 442 q13 5 26 -2" fill="none" stroke="#6F4E37" stroke-width="2"/>
+    <ellipse cx="198" cy="470" rx="16" ry="10" transform="rotate(14 198 470)"/>
+    <ellipse cx="570" cy="462" rx="18" ry="11" transform="rotate(28 570 462)"/>
+    <path d="M558 467 q13 -5 25 1" fill="none" stroke="#6F4E37" stroke-width="2"/>
+  </g>
+</svg>

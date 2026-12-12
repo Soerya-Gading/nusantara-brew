@@ -10,6 +10,8 @@ if (dialog) {
     const idInput = document.getElementById('menu-dialog-id');
     const addBtn = document.getElementById('menu-dialog-add');
     const closeBtn = document.getElementById('menu-dialog-close');
+    const imageWrap = document.getElementById('menu-dialog-img-wrap');
+    const imageEl = document.getElementById('menu-dialog-img');
 
     document.querySelectorAll('[data-menu-dialog]').forEach((trigger) => {
         trigger.addEventListener('click', () => {
@@ -23,6 +25,19 @@ if (dialog) {
             descEl.textContent = data.description;
             priceEl.textContent = data.price;
             stockEl.textContent = available ? `Stok: ${data.stock}` : 'Habis';
+
+            if (imageWrap && imageEl) {
+                if (data.image) {
+                    imageEl.src = data.image;
+                    imageEl.alt = `Foto ${data.name}`;
+                    imageWrap.hidden = false;
+                } else {
+                    imageEl.removeAttribute('src');
+                    imageEl.alt = '';
+                    imageWrap.hidden = true;
+                }
+            }
+
             noteEl.hidden = available;
             if (addBtn) {
                 addBtn.disabled = !available;

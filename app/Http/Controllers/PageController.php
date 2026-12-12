@@ -938,8 +938,8 @@ class PageController extends Controller
     private function cartFixture(): object
     {
         $items = collect([
-            (object) ['id' => 1, 'menu_id' => 1, 'name' => 'Cold Brew Flores', 'unit_price' => 35000, 'quantity' => 2, 'note' => 'Tanpa gula'],
-            (object) ['id' => 2, 'menu_id' => 2, 'name' => 'Croissant Mentega', 'unit_price' => 22000, 'quantity' => 1, 'note' => ''],
+            (object) ['id' => 1, 'menu_id' => 1, 'name' => 'Cold Brew Flores', 'unit_price' => 35000, 'quantity' => 2, 'note' => 'Tanpa gula', 'image_url' => asset('assets/img/menus/cold-brew.svg')],
+            (object) ['id' => 2, 'menu_id' => 2, 'name' => 'Croissant Mentega', 'unit_price' => 22000, 'quantity' => 1, 'note' => '', 'image_url' => asset('assets/img/menus/croissant.svg')],
         ]);
 
         return (object) [
