@@ -123,4 +123,16 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Demo Account Password
+    |--------------------------------------------------------------------------
+    |
+    | Kata sandi semua akun dari DatabaseSeeder. Wajib diisi di production
+    | karena nilai bawaannya tertulis di repository publik.
+    |
+    */
+
+    'demo_password' => env('DEMO_PASSWORD'),
+
 ];

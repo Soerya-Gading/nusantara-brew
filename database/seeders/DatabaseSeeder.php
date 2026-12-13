@@ -8,6 +8,7 @@ use App\Models\Menu;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use RuntimeException;
 
 class DatabaseSeeder extends Seeder
 {
@@ -16,10 +17,22 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $password = Hash::make('12345678');
+        if (User::query()->exists()) {
+            $this->command?->info('Data awal sudah ada, seeding dilewati.');
+
+            return;
+        }
+
+        $demoPassword = config('app.demo_password');
+
+        if (blank($demoPassword) && app()->isProduction()) {
+            throw new RuntimeException('Isi DEMO_PASSWORD sebelum menjalankan seeder di production.');
+        }
+
+        $password = Hash::make($demoPassword ?: '12345678');
 
         // 1. Users
-        // Tiga akun admin utama (password: 12345678)
+        // Tiga akun admin utama (password lokal: 12345678, atau DEMO_PASSWORD)
         foreach ([
             ['name' => 'Putra', 'email' => 'putra@gmail.com', 'phone' => '081234567890'],
             ['name' => 'Gading', 'email' => 'gading@gmail.com', 'phone' => '081234567891'],
@@ -35,11 +48,11 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        // Admin demo (password: password)
+        // Admin demo (password lokal: password, atau DEMO_PASSWORD)
         User::create([
             'name' => 'Admin Nusantara Brew',
             'email' => 'admin@nusantarabrew.test',
-            'password' => Hash::make('password'),
+            'password' => Hash::make($demoPassword ?: 'password'),
             'phone' => '081234567893',
             'role' => User::ROLE_ADMIN,
             'is_active' => true,

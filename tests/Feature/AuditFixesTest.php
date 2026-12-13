@@ -12,6 +12,7 @@ use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Testing\TestResponse;
+use RuntimeException;
 use Tests\Support\CreatesDemoOrder;
 use Tests\TestCase;
 
@@ -389,6 +390,37 @@ class AuditFixesTest extends TestCase
             ->get(route('owner.dashboard'))
             ->assertOk()
             ->assertViewHas('summary', fn (array $summary): bool => $summary['completed_orders'] === 2);
+    }
+
+    public function test_pages_use_https_links_behind_the_hosting_proxy(): void
+    {
+        $this->get('/masuk', ['X-Forwarded-Proto' => 'https'])
+            ->assertOk()
+            ->assertSee('action="https://', false)
+            ->assertDontSee('href="http://', false);
+    }
+
+    public function test_production_seeding_requires_a_private_demo_password(): void
+    {
+        Menu::query()->delete();
+        Category::query()->delete();
+        CoffeeShop::query()->delete();
+        User::query()->delete();
+        $this->app->detectEnvironment(fn () => 'production');
+        config(['app.demo_password' => null]);
+
+        $this->expectException(RuntimeException::class);
+
+        (new DatabaseSeeder)->run();
+    }
+
+    public function test_seeding_twice_keeps_existing_data(): void
+    {
+        $users = User::count();
+
+        $this->seed(DatabaseSeeder::class);
+
+        $this->assertSame($users, User::count());
     }
 
     public function test_local_environment_does_not_fall_back_to_stub_shops(): void

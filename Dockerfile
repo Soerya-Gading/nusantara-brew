@@ -11,7 +11,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && docker-php-ext-install pdo_pgsql pgsql zip bcmath \
     && rm -rf /var/lib/apt/lists/*
 
-RUN a2enmod rewrite
+# Railway menentukan port lewat PORT; lokal tetap 80.
+ENV PORT=80
+RUN a2enmod rewrite \
+    && sed -i 's/^Listen 80$/Listen ${PORT}/' /etc/apache2/ports.conf
 
 COPY docker/apache.conf /etc/apache2/sites-available/000-default.conf
 COPY docker/php.ini /usr/local/etc/php/conf.d/nusantara.ini
